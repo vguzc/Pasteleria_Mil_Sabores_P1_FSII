@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrega Final Transversal — Pastelería Mil Sabores (DSY1104)</title>
+  <style>
+    :root {
+      --espresso: #2C1E16;
+      --caramelo: #A86B32;
+      --crema: #FAF7F2;
+      --borde: #D9CFC4;
+      --texto: #222222;
+      --muted: #5B534C;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--texto);
+      line-height: 1.58;
+      margin: 0;
+      padding: 0;
+      background: #FFFFFF;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 40px 64px;
+    }
+    .cover {
+      border: 2px solid var(--espresso);
+      border-radius: 10px;
+      padding: 36px 32px;
+      background: var(--crema);
+      margin-bottom: 32px;
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--caramelo);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 2rem;
+      color: var(--espresso);
+      margin: 0 0 8px 0;
+    }
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin: 0 0 20px 0;
+    }
+    h2 {
+      font-size: 1.45rem;
+      color: var(--espresso);
+      border-bottom: 2px solid var(--caramelo);
+      padding-bottom: 6px;
+      margin-top: 34px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 1.12rem;
+      color: var(--espresso);
+      margin-top: 22px;
+      page-break-after: avoid;
+    }
+    p, li { font-size: 0.95rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px;
+      font-size: 0.88rem;
+      page-break-inside: auto;
+    }
+    tr { page-break-inside: avoid; }
+    th, td {
+      border: 1px solid var(--borde);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #F3ECE3;
+      color: var(--espresso);
+      font-weight: 700;
+    }
+    code {
+      background: #F4EFE9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.86em;
+    }
+    pre {
+      background: #1E1713;
+      color: #F7F2EC;
+      padding: 14px 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      page-break-inside: avoid;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+    .section-break {
+      page-break-before: always;
+      padding-top: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #E8F5E9;
+      color: #1B5E20;
+    }
+    .print-bar {
+      background: var(--espresso);
+      color: #FFFFFF;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .print-bar button {
+      background: var(--caramelo);
+      color: #FFFFFF;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media print {
+      .print-bar { display: none; }
+      .container { padding: 0; max-width: 100%; }
+      body { font-size: 11pt; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <span>Pastelería Mil Sabores · Documentación Consolidada ET (DSY1104 Duoc UC)</span>
+    <button onclick="window.print()">Guardar / Imprimir en PDF</button>
+  </div>
+
+  <div class="container">
+    <!-- PORTADA -->
+    <section class="cover">
+      <div class="eyebrow">Duoc UC · Escuela de Informática y Telecomunicaciones · DSY1104</div>
+      <h1>Documentación Integral — Evaluación Final Transversal</h1>
+      <p class="subtitle">Plataforma Web Fullstack de Comercio Electrónico: <strong>Pastelería Mil Sabores</strong></p>
+      <table>
+        <tbody>
+          <tr><th style="width: 28%;">Asignatura</th><td>DSY1104 – Desarrollo Fullstack II</td></tr>
+          <tr><th>Versión del Documento</th><td>3.0 — Entrega Final Consolidada (ERS, Manual de Usuario, Cobertura de Testing, APIs e Integración)</td></tr>
+          <tr><th>Equipo Desarrollador</th><td>Vicente Guzmán · Guillermo Manríquez · Daniel Parada</td></tr>
+          <tr><th>Repositorio Frontend (Público)</th><td>https://github.com/vguzc/Pasteleria_Mil_Sabores_P1_FSII</td></tr>
+          <tr><th>Repositorio Backend (Público)</th><td>https://github.com/vguzc/Pasteleria_Mil_Sabores_Backend_FSII</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- PARTE 1: ERS -->
+    <section>
+      <h2>Parte 1 · Especificación de Requisitos de Software (ERS v3.0)</h2>
+
+      <h3>1.1 Propósito y Alcance</h3>
+      <p><strong>Pastelería Mil Sabores</strong> es una plataforma web Fullstack de comercio electrónico para una pastelería artesanal chilena con 50 años de tradición. Se estructura en dos repositorios públicos desacoplados:</p>
+      <ul>
+        <li><strong>Tienda Online Pública (React 18 + Bootstrap 5):</strong> catálogo con búsqueda y filtros, vista de categorías, sección de ofertas, fichas de producto con control de stock y porciones, blog editorial con video tutorial embebido, página institucional con equipo desarrollador, formulario de contacto validado, carrito persistente en <code>localStorage</code>, checkout con agendamiento y emisión de boleta electrónica.</li>
+        <li><strong>Panel de Gestión y API REST (Spring Boot 3.3 + Java 21 + MySQL 8):</strong> administración de catálogo, categorías, órdenes/boletas, usuarios/roles y reportes financieros bajo el prefijo versionado <code>/api/v1</code>, protegido con <strong>Spring Security + JWT (Access y Refresh Token)</strong> y documentado en <strong>Swagger UI</strong>.</li>
+      </ul>
+
+      <h3>1.2 Actores y Roles del Sistema</h3>
+      <table>
+        <thead>
+          <tr><th>Rol</th><th>Permisos y Restricciones Efectivas (Frontend y Backend)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Administrador</strong></td>
+            <td>Acceso total: Dashboard con métricas en vivo, gestión de Órdenes/Boletas (incluyendo actualización de estado), CRUD de Productos (precio <code>0 = FREE</code> y stock crítico configurable), CRUD de Categorías, CRUD de Usuarios e historial comercial (protegido contra borrado de administradores), Reportes y Perfil.</td>
+          </tr>
+          <tr>
+            <td><strong>Vendedor</strong></td>
+            <td>Acceso a la tienda y acceso restringido al panel <code>/admin</code>: visualiza únicamente el listado y detalle de <strong>Productos &amp; Stock</strong> y el listado y detalle de <strong>Órdenes / Boletas</strong>. Los demás módulos permanecen ocultos, bloqueados por ruta y protegidos con <code>403 Forbidden</code> en el servidor.</td>
+          </tr>
+          <tr>
+            <td><strong>Cliente</strong></td>
+            <td>Acceso exclusivo a la tienda pública, carrito, checkout, <code>Mi Cuenta</code> e historial personal de compras. Todo intento de acceso a <code>/admin</code> redirige a <code>/mi-cuenta</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>1.3 Requisitos Funcionales (RF)</h3>
+      <table>
+        <thead>
+          <tr><th style="width: 10%;">ID</th><th>Descripción</th><th style="width: 18%;">Módulo</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>RF-01</strong></td><td>Desplegar página de inicio con carrusel, navegación principal, productos destacados y footer informativo.</td><td>Tienda</td></tr>
+          <tr><td><strong>RF-02</strong></td><td>Listar catálogo con búsqueda en tiempo real, ordenamiento, filtro por categoría, vista <code>/categorias</code> y vista <code>/ofertas</code>.</td><td>Tienda</td></tr>
+          <tr><td><strong>RF-03</strong></td><td>Mostrar ficha de detalle con imagen, categoría, descripción, precio (o <code>FREE</code> si es <code>0</code>), selector de porciones y stock disponible.</td><td>Tienda</td></tr>
+          <tr><td><strong>RF-04</strong></td><td>Gestionar carrito en <code>localStorage</code> con control de stock máximo, agendamiento de fecha/franja, dedicatoria y modalidad despacho o retiro.</td><td>Carrito</td></tr>
+          <tr><td><strong>RF-05</strong></td><td>Procesar checkout autocompletado para usuarios autenticados, aplicando cupones, descontando stock transaccionalmente y mostrando compra exitosa (boleta PDF) o error.</td><td>Checkout</td></tr>
+          <tr><td><strong>RF-06</strong></td><td>Permitir registro de clientes (abierto a cualquier correo válido) con RUN chileno Módulo 11, regiones/comunas dependientes, dirección (máx. 300) y clave de 4 a 10 caracteres.</td><td>Autenticación</td></tr>
+          <tr><td><strong>RF-07</strong></td><td>Permitir login con emisión de Access y Refresh Token JWT, renovación automática ante <code>401</code> y persistencia de sesión tras recarga (<code>F5</code>) vía <code>/api/v1/auth/me</code>.</td><td>Autenticación</td></tr>
+          <tr><td><strong>RF-08</strong></td><td>Incluir páginas Nosotros (historia y equipo desarrollador), Blogs con detalle y video tutorial embebido, y Contacto validado en tiempo real (mensaje máx. 500).</td><td>Tienda</td></tr>
+          <tr><td><strong>RF-09</strong></td><td>Mostrar Dashboard administrativo con métricas de boletas, facturación, inventario, stock crítico y usuarios.</td><td>Administración</td></tr>
+          <tr><td><strong>RF-10</strong></td><td>Proveer CRUD de Productos con código mín. 3, nombre máx. 100, descripción opc. máx. 500, precio <code>&gt;= 0</code> (<code>0 = FREE</code>), stock entero y stock crítico configurable con alerta visual.</td><td>Administración</td></tr>
+          <tr><td><strong>RF-11</strong></td><td>Proveer CRUD de Categorías impidiendo eliminar categorías que tengan productos asignados.</td><td>Administración</td></tr>
+          <tr><td><strong>RF-12</strong></td><td>Proveer CRUD de Usuarios (solo Administrador) con validación RUN, asignación de rol, historial de compras y bloqueo de eliminación de administradores.</td><td>Administración</td></tr>
+          <tr><td><strong>RF-13</strong></td><td>Proveer gestión de Órdenes y Boletas con filtros, visualización de Boleta Oficial y actualización de estado (solo Administrador).</td><td>Administración</td></tr>
+          <tr><td><strong>RF-14</strong></td><td>Proveer Reportes con facturación bruta, descuentos aplicados, IVA 19%, resumen de inventario y ranking Top 5 productos.</td><td>Administración</td></tr>
+          <tr><td><strong>RF-15</strong></td><td>Exponer API REST versionada (<code>/api/v1</code>) documentada interactivamente con Swagger / OpenAPI 3 en <code>/swagger-ui.html</code>.</td><td>Backend</td></tr>
+        </tbody>
+      </table>
+
+      <h3>1.4 Requisitos No Funcionales y Reglas de Negocio</h3>
+      <ul>
+        <li><strong>Arquitectura y Responsividad:</strong> HTML5 semántico, CSS externo (<code>src/index.css</code>), Bootstrap 5 responsivo y separación en dos repositorios públicos (React 18 + Spring Boot 3.3).</li>
+        <li><strong>Seguridad y Transaccionalidad:</strong> Contraseñas encriptadas con <code>BCrypt</code>, JWT HMAC-SHA256 stateless, RBAC en doble capa (React + Spring Security) y transacciones <code>@Transactional</code> al emitir boletas y descontar stock.</li>
+        <li><strong>Configuración Externalizada:</strong> Base de datos, secreto JWT, CORS y <code>VITE_API_URL</code> parametrizados mediante variables de entorno, permitiendo desplegar en entornos locales o productivos sin modificar código fuente.</li>
+        <li><strong>Reglas Comerciales:</strong> RUN chileno Módulo 11; registro abierto a cualquier correo válido; cupón <code>FELICES50</code> (−50%); cupón <code>DUOC10</code> (−10% exclusivo dominios <code>@duoc.cl</code>, <code>@profesor.duoc.cl</code>, <code>@duocuc.cl</code>); despacho gratis <code>&gt;= $30.000</code>, <code>$1.990</code> entre <code>$20.000</code> y <code>$29.999</code>, <code>$3.990</code> bajo <code>$20.000</code>, y retiro en sucursal siempre gratis (<code>$0</code>).</li>
+      </ul>
+    </section>
+
+    <!-- PARTE 2: MANUAL DE USUARIO -->
+    <section class="section-break">
+      <h2>Parte 2 · Manual de Usuario (v2.0)</h2>
+
+      <h3>2.1 Requisitos de Instalación</h3>
+      <table>
+        <thead>
+          <tr><th>Software</th><th>Versión Requerida</th><th>Propósito</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Node.js y npm</td><td>18 o superior</td><td>Ejecución, compilación (Vite) y pruebas del Frontend React.</td></tr>
+          <tr><td>Java JDK y Maven</td><td>JDK 21 · Maven 3.9+</td><td>Compilación, pruebas JUnit y ejecución del Backend Spring Boot.</td></tr>
+          <tr><td>MySQL / MariaDB</td><td>MySQL 8.0+ (o XAMPP)</td><td>Persistencia relacional del esquema <code>pasteleria_mil_sabores_db</code>.</td></tr>
+          <tr><td>Google Chrome</td><td>Versión actual</td><td>Navegación y ejecución headless de pruebas Karma/Jasmine.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>2.2 Puesta en Marcha Paso a Paso</h3>
+      <ol>
+        <li><strong>Base de Datos (MySQL):</strong> Iniciar el servicio MySQL en el puerto <code>3306</code>. Opcionalmente importar <code>database/pasteleria_mil_sabores.sql</code> desde el repositorio Backend (Hibernate y <code>DataSeeder</code> también crean esquema y datos semilla automáticamente al iniciar).</li>
+        <li><strong>Backend Spring Boot:</strong> En la carpeta del repositorio <code>Pasteleria_Mil_Sabores_Backend_FSII</code>, ejecutar <code>mvn spring-boot:run</code>. Queda operativo en <code>http://localhost:8080</code> (API en <code>/api/v1</code> y Swagger UI en <code>/swagger-ui.html</code>).</li>
+        <li><strong>Frontend React:</strong> En la carpeta del repositorio <code>Pasteleria_Mil_Sabores_P1_FSII</code>, ejecutar <code>npm install</code> y luego <code>npm run dev</code>. Queda disponible en <code>http://localhost:3000/</code> conectado a <code>http://localhost:8080/api/v1</code>.</li>
+      </ol>
+
+      <h3>2.3 Cuentas de Prueba Precargadas</h3>
+      <table>
+        <thead>
+          <tr><th>Rol</th><th>Correo Electrónico</th><th>Contraseña</th><th>Acceso Habilitado</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Administrador</strong></td><td><code>admin@duoc.cl</code></td><td><code>admin123</code></td><td>Panel completo: Dashboard, Órdenes, Productos, Categorías, Usuarios, Reportes y Perfil.</td></tr>
+          <tr><td><strong>Vendedor</strong></td><td><code>vendedor@milsabores.cl</code></td><td><code>venta123</code></td><td>Solo lectura de Productos &amp; Stock (Ver Detalle) y Órdenes / Boletas (Mostrar Boleta).</td></tr>
+          <tr><td><strong>Cliente Senior (50+)</strong></td><td><code>prueba1@gmail.com</code></td><td><code>clave123</code></td><td>Tienda, carrito, checkout con autofill, cupón <code>FELICES50</code> y Mi Cuenta.</td></tr>
+          <tr><td><strong>Cliente Duoc UC</strong></td><td><code>alumno.ejemplo@duocuc.cl</code></td><td><code>clave123</code></td><td>Tienda, carrito, checkout y convenio institucional <code>DUOC10</code>.</td></tr>
+          <tr><td><strong>Cliente General</strong></td><td><code>pedro.hacker20@example.com</code></td><td><code>clave123</code></td><td>Tienda, carrito, checkout e historial de boletas.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>2.4 Operación de la Plataforma</h3>
+      <ul>
+        <li><strong>Tienda Pública:</strong> Navegación por <em>Inicio</em> (<code>/</code>), <em>Catálogo</em> (<code>/productos</code>), <em>Categorías</em> (<code>/categorias</code>), <em>Ofertas</em> (<code>/ofertas</code>), <em>Nosotros</em> (<code>/nosotros</code>, con historia y equipo desarrollador), <em>Blog &amp; Recetas</em> (<code>/blogs</code> y <code>/blog/:id</code> con video embebido) y <em>Contacto</em> (<code>/contacto</code>).</li>
+        <li><strong>Flujo de Compra:</strong> Añadir productos desde catálogo o ficha de detalle → ajustar cantidades, agendamiento, modalidad y cupón en <code>/carrito</code> → confirmar dirección y medio de pago en <code>/checkout</code> → obtener comprobante y <strong>Boleta Oficial SII</strong> imprimible en <code>/compra-exitosa</code> (o simular rechazo con el interruptor de prueba para validar <code>/compra-error</code>).</li>
+        <li><strong>Panel Administrador vs. Vendedor:</strong> Al iniciar sesión como administrador se accede al Dashboard en <code>/admin</code> con control CRUD total. Al iniciar sesión como vendedor se redirige directamente a <code>/admin/productos</code> con menú limitado a Productos y Órdenes en modo solo lectura.</li>
+        <li><strong>Pruebas en Swagger UI:</strong> Ingresar a <code>http://localhost:8080/swagger-ui.html</code>, autenticar con <code>POST /api/v1/auth/login</code>, copiar el campo <code>token</code>, ingresar dicho token en el botón <strong>Authorize</strong> y ejecutar endpoints protegidos con <strong>Try it out</strong>.</li>
+      </ul>
+    </section>
+
+    <!-- PARTE 3: TESTING -->
+    <section class="section-break">
+      <h2>Parte 3 · Documento de Cobertura del Testing</h2>
+
+      <h3>3.1 Herramientas y Alcance</h3>
+      <p>El proyecto cuenta con pruebas unitarias automatizadas en <strong>Frontend</strong> (Jasmine 5.1, Karma 6.4 en ChromeHeadless, Testing Library React 16 y cobertura real con <code>karma-coverage</code> + <code>istanbul-lib-instrument</code>) y en <strong>Backend</strong> (JUnit 5 + Mockito).</p>
+
+      <h3>3.2 Matriz Consolidada de Pruebas Unitarias Frontend (17/17 Aprobadas)</h3>
+      <table>
+        <thead>
+          <tr><th style="width: 6%;">N°</th><th>Archivo</th><th>Módulo Real</th><th>Criterio Evaluado</th><th style="width: 12%;">Estado</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>01</td><td><code>test/1_render_list.spec.jsx</code></td><td><code>Categories</code></td><td>Renderizado iterativo de listas de categorías y productos</td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>02</td><td><code>test/2_render_conditional.spec.jsx</code></td><td><code>AlertMessage</code></td><td>Renderizado condicional de mensajes de error</td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>03</td><td><code>test/3_button_props.spec.jsx</code></td><td><code>Button</code></td><td>Props de etiqueta, variante y callback <code>onClick</code></td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>04</td><td><code>test/4_product_card_props.spec.jsx</code></td><td><code>ProductCard</code></td><td>Props complejas, formato CLP y etiqueta <code>OFERTA</code></td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>05</td><td><code>test/5_form_state.spec.jsx</code></td><td><code>Login</code></td><td>Estado controlado en formulario real y accesos demo</td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>06</td><td><code>test/6_quantity_selector_state.spec.jsx</code></td><td><code>QuantitySelector</code></td><td>Estado numérico controlado con límites <code>min</code>/<code>max</code></td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>07</td><td><code>test/7_event_add_cart.spec.jsx</code></td><td><code>ProductCard</code></td><td>Simulación de clic al añadir producto a la bolsa</td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>08</td><td><code>test/8_event_form_submit.spec.jsx</code></td><td><code>Contact</code></td><td>Validación y envío real del formulario de contacto</td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>09</td><td><code>test/9_mock_crud_service.spec.jsx</code></td><td><code>productService</code></td><td>Aislamiento CRUD mediante <code>jasmine.spyOn</code></td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>10</td><td><code>test/10_mock_checkout_totals.spec.jsx</code></td><td><code>cartService</code></td><td>Totales, cupón <code>FELICES50</code> (−50%) y envío gratis</td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>11</td><td><code>test/10_mock_checkout_totals.spec.jsx</code></td><td><code>isDuocEmail</code></td><td>Restricción institucional Duoc UC para cupón <code>DUOC10</code></td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>12</td><td><code>test/11_roles_and_validations.spec.jsx</code></td><td><code>AdminSidebar</code></td><td>Ocultamiento de módulos restringidos para rol vendedor</td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>13</td><td><code>test/11_roles_and_validations.spec.jsx</code></td><td><code>AdminLayout</code></td><td>Redirección de vendedor ante acceso a <code>/admin/usuarios</code></td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>14</td><td><code>test/11_roles_and_validations.spec.jsx</code></td><td><code>ProductModal</code></td><td>Código mín. 3, precio <code>0 = FREE</code> y alerta de stock crítico</td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>15</td><td><code>test/11_roles_and_validations.spec.jsx</code></td><td><code>validarRutChileno</code></td><td>Validación RUN chileno Módulo 11</td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>16</td><td><code>test/12_api_rest_jwt.spec.jsx</code></td><td><code>api.js</code></td><td>Rutas versionadas <code>/api/v1</code> y gestión de access/refresh token</td><td><span class="badge">Aprobado</span></td></tr>
+          <tr><td>17</td><td><code>test/12_api_rest_jwt.spec.jsx</code></td><td><code>productosApi</code></td><td>Inyección <code>Bearer</code> y renovación automática JWT en <code>401</code></td><td><span class="badge">Aprobado</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.3 Salida Verificada y Cobertura Istanbul (<code>npm run test:coverage</code>)</h3>
+      <pre><code>Chrome Headless 158.0.0.0 (Windows 10): Executed 17 of 17 SUCCESS (0.243 secs / 0.207 secs)
+TOTAL: 17 SUCCESS
+
+=============================== Coverage summary ===============================
+Statements   : 39.68% ( 350/882 )
+Branches     : 40.00% ( 272/680 )
+Functions    : 30.86% ( 71/230 )
+Lines        : 40.62% ( 325/800 )
+================================================================================</code></pre>
+
+      <h3>3.4 Pruebas Unitarias Backend (JUnit 5 + Mockito)</h3>
+      <ul>
+        <li><code>BoletaServiceTest.java</code>: valida creación de boleta con <code>FELICES50</code> (−50%), envío gratis sobre <code>$30.000</code>, descuento atómico de stock, rechazo de <code>DUOC10</code> para correos no institucionales y rechazo por stock insuficiente.</li>
+        <li><code>UsuarioServiceTest.java</code>: valida bloqueo de eliminación para cuentas con rol <code>ADMINISTRADOR</code>, verificación Módulo 11 de RUN chileno y validación de dominios Duoc UC.</li>
+      </ul>
+    </section>
+
+    <!-- PARTE 4: DOCUMENTACION APIs -->
+    <section class="section-break">
+      <h2>Parte 4 · Documentación de APIs REST v1 (Swagger / OpenAPI 3)</h2>
+      <p>Todos los servicios del backend se exponen bajo el prefijo versionado <code>/api/v1</code> y cuentan con documentación interactiva OpenAPI 3 en <code>/swagger-ui.html</code> con soporte para autenticación <code>BearerAuth</code> (JWT).</p>
+
+      <table>
+        <thead>
+          <tr><th>Módulo</th><th>Método y Endpoint</th><th>Acceso / Rol</th><th>Descripción</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Auth</td><td><code>POST /api/v1/auth/login</code></td><td>Público</td><td>Autentica credenciales con BCrypt y retorna Access Token + Refresh Token + perfil.</td></tr>
+          <tr><td>Auth</td><td><code>POST /api/v1/auth/register</code></td><td>Público</td><td>Registra cliente (RUN Módulo 11) y emite sesión JWT.</td></tr>
+          <tr><td>Auth</td><td><code>POST /api/v1/auth/refresh</code></td><td>Público</td><td>Renueva el par Access/Refresh Token a partir de un refresh token válido.</td></tr>
+          <tr><td>Auth</td><td><code>GET / PUT /api/v1/auth/me</code></td><td>Autenticado</td><td>Consulta o actualiza perfil del usuario autenticado (sin escalamiento de rol).</td></tr>
+          <tr><td>Productos</td><td><code>GET /api/v1/productos</code>, <code>/ofertas</code>, <code>/criticos</code>, <code>/{codigo}</code></td><td>Público</td><td>Consulta de catálogo, ofertas, alertas de stock crítico y ficha técnica.</td></tr>
+          <tr><td>Productos</td><td><code>POST / PUT / DELETE /api/v1/productos/**</code></td><td><code>ADMINISTRADOR</code></td><td>Mantenedor CRUD de productos con validaciones Bean Validation.</td></tr>
+          <tr><td>Categorías</td><td><code>GET /api/v1/categorias/**</code></td><td>Público</td><td>Listado y detalle de categorías con conteo de productos.</td></tr>
+          <tr><td>Categorías</td><td><code>POST / PUT / DELETE /api/v1/categorias/**</code></td><td><code>ADMINISTRADOR</code></td><td>Mantenedor CRUD (bloquea borrado si existen productos asociados).</td></tr>
+          <tr><td>Boletas</td><td><code>POST /api/v1/boletas</code></td><td>Público / Cliente</td><td>Registra compra <code>@Transactional</code>, valida cupones, calcula totales y descuenta stock.</td></tr>
+          <tr><td>Boletas</td><td><code>GET /api/v1/boletas/mias</code></td><td>Autenticado</td><td>Historial de compras del usuario autenticado.</td></tr>
+          <tr><td>Boletas</td><td><code>GET /api/v1/boletas</code>, <code>/{id}</code></td><td><code>ADMIN</code> / <code>VENDEDOR</code></td><td>Listado global y detalle de boletas emitidas.</td></tr>
+          <tr><td>Boletas</td><td><code>PATCH /api/v1/boletas/{id}/estado</code></td><td><code>ADMINISTRADOR</code></td><td>Actualiza estado (<code>Pagada</code>, <code>En preparación</code>, <code>En despacho</code>, <code>Entregada</code>).</td></tr>
+          <tr><td>Usuarios</td><td><code>GET / POST / PUT / DELETE /api/v1/usuarios/**</code></td><td><code>ADMINISTRADOR</code></td><td>Mantenedor de usuarios, roles e historial (<code>/{id}/boletas</code>); bloquea borrado de admins.</td></tr>
+          <tr><td>Reportes</td><td><code>GET /api/v1/reportes/resumen</code></td><td><code>ADMINISTRADOR</code></td><td>Facturación bruta, descuentos, IVA 19%, stock crítico y Top 5 productos.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Ejemplo de Respuesta de Autenticación (<code>POST /api/v1/auth/login</code> · HTTP 200)</h3>
+      <pre><code>{
+  "token": "eyJhbGciOiJIUzI1NiJ9...",
+  "refreshToken": "eyJhbGciOiJIUzI1NiJ9...",
+  "type": "Bearer",
+  "usuario": {
+    "id": 1,
+    "rut": "12.345.678-5",
+    "nombre": "Administrador",
+    "apellidos": "Duoc UC",
+    "correo": "admin@duoc.cl",
+    "rol": "administrador"
+  }
+}</code></pre>
+    </section>
+
+    <!-- PARTE 5: INTEGRACION -->
+    <section class="section-break">
+      <h2>Parte 5 · Documento de Integración Técnica (Frontend ↔ Backend ↔ MySQL)</h2>
+
+      <h3>5.1 Modelo Relacional de Base de Datos (<code>pasteleria_mil_sabores_db</code>)</h3>
+      <table>
+        <thead>
+          <tr><th>Tabla</th><th>Clave Primaria</th><th>Relaciones y Claves Foráneas</th><th>Atributos Clave</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>roles</code></td><td><code>id</code> (BIGINT AI)</td><td>1:N con <code>usuarios</code></td><td><code>nombre</code> (<code>ADMINISTRADOR</code>, <code>VENDEDOR</code>, <code>CLIENTE</code>)</td></tr>
+          <tr><td><code>usuarios</code></td><td><code>id</code> (BIGINT AI)</td><td><code>rol_id</code> → <code>roles(id)</code> · 1:N con <code>boletas</code></td><td><code>run</code> (UK), <code>nombre</code>, <code>apellidos</code>, <code>correo</code> (UK), <code>password_hash</code>, <code>direccion</code>, <code>region</code>, <code>comuna</code></td></tr>
+          <tr><td><code>categorias</code></td><td><code>id</code> (BIGINT AI)</td><td>1:N con <code>productos</code></td><td><code>nombre</code> (UK), <code>descripcion</code>, <code>imagen</code></td></tr>
+          <tr><td><code>productos</code></td><td><code>codigo</code> (VARCHAR 50)</td><td><code>categoria_id</code> → <code>categorias(id)</code></td><td><code>nombre</code>, <code>descripcion</code>, <code>precio</code>, <code>precio_anterior</code>, <code>stock</code>, <code>stock_critico</code>, <code>destacado</code>, <code>en_oferta</code></td></tr>
+          <tr><td><code>boletas</code></td><td><code>id</code> (BIGINT AI)</td><td><code>usuario_id</code> → <code>usuarios(id)</code> · 1:N con <code>detalle_boletas</code></td><td><code>numero_orden</code> (UK), <code>fecha</code>, datos de entrega, <code>subtotal</code>, <code>descuento</code>, <code>cupon_aplicado</code>, <code>iva</code>, <code>envio</code>, <code>total</code>, <code>estado</code></td></tr>
+          <tr><td><code>detalle_boletas</code></td><td><code>id</code> (BIGINT AI)</td><td><code>boleta_id</code> → <code>boletas(id)</code> · <code>producto_codigo</code> → <code>productos(codigo)</code></td><td><code>producto_codigo_snap</code>, <code>producto_nombre</code>, <code>precio_unitario</code>, <code>cantidad</code>, <code>subtotal</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3>5.2 Integración REST, JWT, Persistencia de Sesión y CORS</h3>
+      <ul>
+        <li><strong>Cliente HTTP Centralizado (<code>src/services/api.js</code>):</strong> Resuelve automáticamente <code>API_BASE_URL</code> desde variables de entorno (<code>.env.development</code> → <code>http://localhost:8080/api/v1</code>; <code>.env.production</code> → <code>/api/v1</code>) e inyecta la cabecera <code>Authorization: Bearer &lt;token&gt;</code> en cada petición.</li>
+        <li><strong>Renovación Automática de JWT:</strong> Ante una respuesta <code>401 Unauthorized</code> en rutas protegidas, <code>api.js</code> invoca automáticamente <code>POST /api/v1/auth/refresh</code>, actualiza <code>token</code> y <code>refreshToken</code> en <code>localStorage</code> y reintenta la operación original de manera transparente.</li>
+        <li><strong>Sesión Persistente ante Recargas (<code>F5</code>):</strong> Al inicializar la aplicación, <code>AuthContext.jsx</code> verifica el token almacenado llamando a <code>GET /api/v1/auth/me</code>, manteniendo la sesión activa y segura tras recargar el navegador.</li>
+        <li><strong>Seguridad RBAC en Doble Capa:</strong> En React, <code>AdminLayout.jsx</code> y <code>AdminSidebar.jsx</code> limitan vistas y acciones por rol; en Spring Boot, <code>SecurityConfig.java</code> y <code>JwtAuthenticationFilter.java</code> validan firma, expiración y autoridades <code>ROLE_*</code> devolviendo <code>403 Forbidden</code> ante accesos indebidos.</li>
+        <li><strong>Política CORS:</strong> Configurada en <code>SecurityConfig.java</code> mediante <code>app.cors.allowed-origins</code>, habilitando métodos <code>GET, POST, PUT, PATCH, DELETE, OPTIONS</code> y cabeceras <code>Authorization, Content-Type, Accept, Origin</code>.</li>
+      </ul>
+    </section>
+  </div>
+</body>
+</html>
