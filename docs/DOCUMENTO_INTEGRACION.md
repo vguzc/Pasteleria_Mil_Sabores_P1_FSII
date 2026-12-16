@@ -1,156 +1,189 @@
-# Documento de Integración Técnica
-## Proyecto: Pastelería Mil Sabores
-### Asignatura: DSY1104 - Desarrollo Fullstack II
-### Evaluación Parcial N° 3 — Duoc UC
+# Documento de APIs e Integración Técnica
+**Proyecto:** Pastelería Mil Sabores  
+**Asignatura:** DSY1104 – Desarrollo Fullstack II (Duoc UC)  
+**Instancia:** Evaluación Parcial 3 & Evaluación Final Transversal (ET)  
+**Equipo:** Vicente Guzmán · Guillermo Manríquez · Daniel Parada  
+
+- **Repositorio Frontend:** https://github.com/vguzc/Pasteleria_Mil_Sabores_P1_FSII  
+- **Repositorio Backend:** https://github.com/vguzc/Pasteleria_Mil_Sabores_Backend_FSII  
 
 ---
 
-## 1. Resumen Ejecutivo y Arquitectura del Sistema
+## 1. Arquitectura Fullstack y Despliegue en AWS Academy Learner Lab
 
-El proyecto **Pastelería Mil Sabores** implementa una arquitectura desacoplada Fullstack compuesta por:
-1. **Capa Cliente (Frontend)**: Desarrollada en **React 18** con empaquetador **Vite**, gestionada mediante componentes funcionales, hooks, Context API (`AuthContext`, `CartContext`) y estilos responsivos con **Bootstrap 5**.
-2. **Capa Servidor (Backend)**: Desarrollada en **Java 21/24** con el framework **Spring Boot 3.3**, estructurada en capas desacopladas (Controlador, Servicio, Repositorio, Entidad y Seguridad).
-3. **Capa de Persistencia (Base de Datos)**: Servidor relacional **MySQL** administrado a través de **XAMPP / MariaDB**, con conexión gestionada mediante **Spring Data JPA** e **Hibernate**.
-4. **Capa de Seguridad**: Implementación de **Spring Security 6** con autenticación sin estado (*stateless*) mediante **JSON Web Tokens (JWT)** y control de acceso basado en roles (*Role-Based Access Control - RBAC*).
+La solución separa completamente el cliente React del servidor API REST Spring Boot, desplegándolos sobre **AWS Academy Learner Lab** mediante **Amazon EC2 + Nginx Reverse Proxy** conectado de forma privada a **Amazon RDS (MySQL 8)**:
 
 ```mermaid
 flowchart LR
-    subgraph Frontend["Frontend (React 18 + Vite)"]
-        UI["Interfaz de Usuario (Vistas Tienda / Panel Admin)"]
-        CTX["Contextos (AuthContext / CartContext)"]
-        API_CLIENT["Cliente HTTP REST (src/services/api.js)"]
-    end
+    Browser["Navegador Cliente"] -->|"HTTP :80"| Nginx["Amazon EC2 + Nginx Reverse Proxy"]
+    Nginx -->|"/* (SPA dist/)"| SPA["Frontend React 18 + Bootstrap 5"]
+    Nginx -->|"/api/v1/* y /swagger-ui/*"| API["Spring Boot 3.3 (Java 21 :8080)"]
+    API -->|"JDBC :3306 (SG Privado)"| RDS[("Amazon RDS MySQL 8\npasteleria_mil_sabores_db")]
+    API -.->|"Respaldo / Assets"| S3["Amazon S3"]
+```
 
-    subgraph Backend["Backend (Spring Boot 3.3)"]
-        FILTER["Filtro JWT (JwtAuthenticationFilter)"]
-        SEC["Spring Security (RBAC Roles)"]
-        CTRL["Controladores REST (@RestController)"]
-        SERV["Servicios de Negocio (@Service)"]
-        REPO["Repositorios JPA (JpaRepository)"]
-        SWAGGER["Documentación Swagger / OpenAPI"]
-    end
+### Ventajas de esta arquitectura en AWS Academy
+- **Mismo origen (sin errores de CORS ni Mixed Content):** Nginx sirve el build estático de React (`dist/`) en `/` y redirige `/api/v1/` y `/swagger-ui` al puerto interno `127.0.0.1:8080`.
+- **Seguridad de base de datos:** Amazon RDS (`3306`) solo acepta conexiones desde el **Security Group** de la instancia EC2 (sin acceso público directo desde Internet).
+- **Resiliencia ante reinicios del Lab:** El backend corre como servicio `systemd` (`mil-sabores-backend.service`) leyendo secretos desde `/etc/mil-sabores/backend.env` (fuera de Git).
 
-    subgraph Database["Base de Datos (MySQL - XAMPP)"]
-        DB[("pasteleria_mil_sabores_db")]
-    end
+---
 
-    UI --> CTX
-    CTX --> API_CLIENT
-    API_CLIENT -- "HTTP JSON + Authorization: Bearer <JWT>" --> FILTER
-    FILTER --> SEC
-    SEC --> CTRL
-    CTRL --> SERV
-    SERV --> REPO
-    REPO -- "JDBC / Hibernate" --> DB
-    CTRL -.-> SWAGGER
+## 2. Modelo Relacional de Base de Datos (`pasteleria_mil_sabores_db`)
+
+El esquema implementa las 5 tablas base solicitadas (`USUARIOS`, `BOLETAS`, `DETALLE_BOLETAS`, `PRODUCTOS`, `CATEGORIAS`) normalizadas con la tabla `ROLES` (6 tablas en total):
+
+```mermaid
+erDiagram
+    ROLES ||--o{ USUARIOS : "asigna"
+    CATEGORIAS ||--o{ PRODUCTOS : "clasifica"
+    USUARIOS ||--o{ BOLETAS : "realiza"
+    BOLETAS ||--|{ DETALLE_BOLETAS : "contiene"
+    PRODUCTOS ||--o{ DETALLE_BOLETAS : "incluye"
+
+    ROLES {
+        bigint id PK
+        varchar nombre UK
+    }
+    USUARIOS {
+        bigint id PK
+        varchar run UK
+        varchar nombre
+        varchar apellidos
+        varchar correo UK
+        varchar password_hash
+        date fecha_nacimiento
+        varchar region
+        varchar comuna
+        varchar direccion
+        varchar departamento
+        bigint rol_id FK
+    }
+    CATEGORIAS {
+        bigint id PK
+        varchar nombre UK
+        varchar descripcion
+        varchar imagen
+    }
+    PRODUCTOS {
+        varchar codigo PK
+        varchar nombre
+        varchar descripcion
+        decimal precio
+        decimal precio_anterior
+        int stock
+        int stock_critico
+        varchar imagen
+        boolean destacado
+        boolean en_oferta
+        bigint categoria_id FK
+    }
+    BOLETAS {
+        bigint id PK
+        varchar numero_orden UK
+        datetime fecha
+        bigint usuario_id FK
+        varchar cliente_nombre
+        varchar cliente_correo
+        varchar modalidad_entrega
+        varchar direccion_entrega
+        decimal subtotal
+        decimal descuento
+        varchar cupon_aplicado
+        decimal iva
+        decimal envio
+        decimal total
+        varchar estado
+    }
+    DETALLE_BOLETAS {
+        bigint id PK
+        bigint boleta_id FK
+        varchar producto_codigo FK
+        varchar producto_nombre
+        decimal precio_unitario
+        int cantidad
+        decimal subtotal
+    }
 ```
 
 ---
 
-## 2. Especificación de Endpoints de la API REST
+## 3. Documentación de API REST Versionada (`/api/v1`)
 
-La API REST expone servicios organizados bajo el prefijo `/api` y documentados interactivamente con **Swagger UI** en `http://localhost:8080/swagger-ui.html`.
+Swagger UI interactivo: `http://<IP-EC2>/swagger-ui.html` (local: `http://localhost:8080/swagger-ui.html`).
 
-### 2.1 Módulo de Autenticación (`/api/auth`)
-| Método | Endpoint | Acceso | Descripción |
+### 3.1 Autenticación (`/api/v1/auth`)
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/login` | Público | Autentica con correo y clave. Retorna token JWT y perfil de usuario. |
-| `POST` | `/api/auth/registro` | Público | Registra un nuevo cliente con clave encriptada (BCrypt) y emite token JWT. |
-| `GET` | `/api/auth/me` | Autenticado | Retorna los datos del usuario autenticado a partir del token Bearer. |
+| `POST` | `/api/v1/auth/login` | Público | Valida credenciales con `BCrypt`, devuelve `token` (Access JWT 24h), `refreshToken` (7 días) y `usuario`. |
+| `POST` | `/api/v1/auth/register` | Público | Registra cliente (cualquier correo válido, RUN Módulo 11, clave 4–10 car.), encripta clave y retorna JWT. |
+| `POST` | `/api/v1/auth/refresh` | Público | Valida `refreshToken` y emite un nuevo par `token` + `refreshToken`. |
+| `GET` | `/api/v1/auth/me` | Autenticado | Retorna perfil vigente del usuario dueño del Bearer JWT (usado al recargar con `F5`). |
+| `PUT` | `/api/v1/auth/me` | Autenticado | Actualiza datos propios sin permitir escalamiento de rol. |
 
-### 2.2 Módulo de Catálogo de Productos (`/api/productos`)
-| Método | Endpoint | Rol Requerido | Descripción |
+### 3.2 Productos (`/api/v1/productos`)
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/productos` | Público | Lista todos los productos. Parámetros opcionales: `categoria`, `destacados`, `ofertas`, `q`. |
-| `GET` | `/api/productos/{id}` | Público | Retorna el detalle de un producto por ID numérico o código (`TC001`, etc.). |
-| `POST` | `/api/productos` | `ADMINISTRADOR` | Registra un nuevo producto en el catálogo. |
-| `PUT` | `/api/productos/{id}` | `ADMINISTRADOR` | Modifica atributos, precios o stock de un producto existente. |
-| `DELETE` | `/api/productos/{id}` | `ADMINISTRADOR` | Elimina un producto de la base de datos. |
+| `GET` | `/api/v1/productos` | Público | Lista productos (parámetro opcional `?categoria=...`). |
+| `GET` | `/api/v1/productos/ofertas` | Público | Lista productos con `enOferta = true`. |
+| `GET` | `/api/v1/productos/criticos` | Público | Lista productos con `stock <= stockCritico`. |
+| `GET` | `/api/v1/productos/{codigo}` | Público | Obtiene ficha técnica completa de un producto. |
+| `POST` | `/api/v1/productos` | `ADMINISTRADOR` | Crea producto (código mín. 3, precio `>= 0` con `0 = FREE`, `stockCritico` opcional). |
+| `PUT` | `/api/v1/productos/{codigo}` | `ADMINISTRADOR` | Actualiza atributos, stock o estado de oferta. |
+| `DELETE` | `/api/v1/productos/{codigo}` | `ADMINISTRADOR` | Elimina producto del catálogo. |
 
-### 2.3 Módulo de Categorías (`/api/categorias`)
-| Método | Endpoint | Rol Requerido | Descripción |
+### 3.3 Categorías (`/api/v1/categorias`)
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/categorias` | Público | Retorna el listado completo de categorías. |
-| `GET` | `/api/categorias/{id}` | Público | Obtiene el detalle de una categoría específica. |
-| `POST` | `/api/categorias` | `ADMINISTRADOR` | Crea una nueva categoría. |
-| `PUT` | `/api/categorias/{id}` | `ADMINISTRADOR` | Actualiza nombre o descripción de una categoría. |
-| `DELETE` | `/api/categorias/{id}` | `ADMINISTRADOR` | Elimina una categoría del sistema. |
+| `GET` | `/api/v1/categorias` | Público | Lista categorías con conteo de productos asignados. |
+| `GET` | `/api/v1/categorias/{id}` | Público | Detalle de una categoría. |
+| `POST` / `PUT` / `DELETE` | `/api/v1/categorias` | `ADMINISTRADOR` | CRUD completo (impide eliminar si tiene productos asociados). |
 
-### 2.4 Módulo de Órdenes y Compras (`/api/ordenes`)
-| Método | Endpoint | Rol Requerido | Descripción |
+### 3.4 Órdenes / Boletas (`/api/v1/boletas`)
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/ordenes` | Autenticado | Registra una orden de compra, descuenta stock y la asocia al usuario. |
-| `GET` | `/api/ordenes` | Autenticado | Clientes ven sus propias órdenes; Administradores y Vendedores ven todas. |
-| `GET` | `/api/ordenes/{id}` | Autenticado | Retorna el detalle con los productos asociados a una orden. |
+| `POST` | `/api/v1/boletas` | Público / Cliente | Crea boleta `@Transactional`, valida cupones (`FELICES50`, `DUOC10`), calcula envío/IVA/total y descuenta stock. |
+| `GET` | `/api/v1/boletas/mias` | Autenticado | Historial de compras del usuario autenticado. |
+| `GET` | `/api/v1/boletas` | `ADMIN` / `VENDEDOR` | Listado global de boletas ordenadas por fecha descendente. |
+| `GET` | `/api/v1/boletas/{id}` | `ADMIN` / `VENDEDOR` | Detalle completo de una boleta por ID o número de orden. |
+| `PATCH` | `/api/v1/boletas/{id}/estado` | `ADMINISTRADOR` | Actualiza estado (`Pagada`, `En preparación`, `En despacho`, `Entregada`). |
 
-### 2.5 Módulo de Administración de Usuarios (`/api/usuarios`)
-| Método | Endpoint | Rol Requerido | Descripción |
+### 3.5 Usuarios y Reportes (`/api/v1/usuarios`, `/api/v1/reportes`)
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/usuarios` | `ADMINISTRADOR` | Lista todos los usuarios registrados y sus roles asociados. |
-| `GET` | `/api/usuarios/{id}` | `ADMINISTRADOR` | Retorna los detalles de un usuario. |
-| `PUT` | `/api/usuarios/{id}` | `ADMINISTRADOR` | Actualiza rol o información de contacto de un usuario. |
-| `DELETE` | `/api/usuarios/{id}` | `ADMINISTRADOR` | Elimina un usuario del sistema. |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/v1/usuarios` | `ADMINISTRADOR` | Mantenedor de cuentas y roles (bloquea borrado de cuentas `ADMINISTRADOR`). |
+| `GET` | `/api/v1/usuarios/{id}/boletas` | `ADMINISTRADOR` | Historial comercial de un usuario específico. |
+| `GET` | `/api/v1/reportes/resumen` | `ADMINISTRADOR` | Facturación bruta, descuentos, IVA 19%, stock crítico y Top 5 productos. |
 
 ---
 
-## 3. Seguridad, Autenticación y Control de Roles (JWT)
+## 4. Seguridad JWT, Renovación y Integración Frontend ↔ Backend
 
-### 3.1 Proceso de Autenticación
-1. El usuario ingresa sus credenciales en el formulario de login de React.
-2. El cliente ejecuta una petición `POST /api/auth/login` con el payload JSON `{ correo, clave }`.
-3. Spring Security intercepta la petición a través del `AuthenticationManager`:
-   - `CustomUserDetailsService` consulta la tabla `usuarios` en MySQL.
-   - `BCryptPasswordEncoder` verifica que la contraseña coincida con el hash almacenado.
-4. Si las credenciales son válidas, `JwtTokenProvider` genera un token firmado criptográficamente con algoritmo **HMAC-SHA256**:
-   - `Subject`: correo electrónico del usuario.
-   - `Claim 'roles'`: rol asignado (`ROLE_ADMINISTRADOR`, `ROLE_VENDEDOR`, `ROLE_CLIENTE`).
-   - `Expiración`: 24 horas (86.400.000 ms).
-5. El token y el perfil de usuario se envían en la respuesta HTTP 200.
-
-### 3.2 Persistencia de Sesión y Comunicación Segura en el Frontend
-* El token JWT se almacena de forma persistente en `localStorage` bajo la clave `mil_sabores_jwt_token`.
-* `src/services/api.js` intercepta cada solicitud saliente e inyecta la cabecera:
-  ```http
-  Authorization: Bearer <TOKEN_JWT>
-  ```
-* En caso de recarga del navegador (`F5`), `AuthContext.jsx` lee el token almacenado y valida la sesión contra `/api/auth/me`, manteniendo el estado de autenticación de forma segura y transparente para el usuario.
-
-### 3.3 Control de Acceso por Roles (RBAC)
-* **En el Backend**: Los endpoints están protegidos mediante directivas `@PreAuthorize("hasRole('ADMINISTRADOR')")` y filtros en `SecurityConfig.java`. Si un usuario intenta acceder a un recurso sin los privilegios requeridos, el servidor responde con código de estado HTTP **403 Forbidden**.
-* **En el Frontend**: Las rutas están protegidas en `src/layouts/AdminLayout.jsx`. Solo los usuarios con rol `administrador` o `vendedor` pueden acceder al panel administrativo (`/admin`). Los clientes convencionales son redirigidos automáticamente a `/mi-cuenta`. Adicionalmente, la pestaña `/admin/usuarios` es visible y accesible únicamente por el rol `administrador`.
+1. **Cliente centralizado (`src/services/api.js`):**
+   - Resuelve `API_BASE_URL` automáticamente según entorno: `http://localhost:8080/api/v1` (`.env.development`) o `/api/v1` (`.env.production` en AWS).
+   - Adjunta `Authorization: Bearer <token>` en todas las solicitudes.
+   - Ante una respuesta `401 Unauthorized`, intenta automáticamente renovar el token invocando `POST /api/v1/auth/refresh` y reintenta la petición original de forma transparente.
+2. **Persistencia de sesión (`src/context/AuthContext.jsx`):**
+   - Al recargar el navegador (`F5`), `AuthContext` detecta el token almacenado y consulta `GET /api/v1/auth/me` para validar y mantener activa la sesión del usuario.
+3. **Doble capa RBAC (Frontend + Backend):**
+   - **Frontend (`AdminLayout.jsx` + `AdminSidebar.jsx`):** oculta y bloquea rutas según rol (`vendedor` solo accede a `/admin/productos` y `/admin/ordenes` en solo lectura).
+   - **Backend (`SecurityConfig.java`):** refuerza las mismas reglas en servidor devolviendo `403 Forbidden` ante cualquier intento no autorizado.
 
 ---
 
-## 4. Política de Intercambio de Recursos de Origen Cruzado (CORS)
+## 5. Evidencia de Pruebas de Integración
 
-Para permitir que la aplicación cliente en React (`http://localhost:3000` o `http://localhost:5173`) consuma los servicios del backend Spring Boot (`http://localhost:8080`), se configuró en `SecurityConfig.java` una política CORS que:
-* Habilita los métodos HTTP: `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`, `PATCH`.
-* Permite las cabeceras: `Authorization`, `Content-Type`, `Accept`, `Origin`.
-* Expone la cabecera `Authorization`.
-* Habilita credenciales (`allowCredentials: true`).
+**Figura 1**  
+*Prueba de autenticación JWT (`POST /api/v1/auth/login`) y autorización en Swagger UI*  
+> `[INSERTAR CAPTURA CON BORDE NEGRO 1px: Respuesta HTTP 200 con token, refreshToken y usuario en Swagger UI]`  
+*Nota: Ruta: `http://<IP-EC2>/swagger-ui.html`.*
 
----
+**Figura 2**  
+*Prueba de restricción de rol `Vendedor` (`403 Forbidden`) en endpoint exclusivo de Administrador*  
+> `[INSERTAR CAPTURA CON BORDE NEGRO 1px: Llamada a GET /api/v1/usuarios o POST /api/v1/productos con token de vendedor respondiendo HTTP 403]`  
+*Nota: Demuestra control RBAC real en Spring Security.*
 
-## 5. Instrucciones de Despliegue y Ejecución Local
-
-### Paso 1: Levantar la Base de Datos
-1. Iniciar Apache y MySQL en **XAMPP Control Panel**.
-2. Abrir phpMyAdmin en `http://localhost/phpmyadmin`.
-3. Importar el script `database/pasteleria_mil_sabores.sql`.
-
-### Paso 2: Levantar el Backend (Spring Boot)
-1. Abrir una terminal en la carpeta `backend/`.
-2. Ejecutar:
-   ```bash
-   mvn spring-boot:run
-   ```
-3. Verificar que el servidor inicie en el puerto 8080 y acceder a Swagger en:
-   `http://localhost:8080/swagger-ui.html`
-
-### Paso 3: Levantar el Frontend (React)
-1. Abrir una terminal en la raíz del proyecto `Parcial_1/`.
-2. Ejecutar:
-   ```bash
-   npm run dev
-   ```
-3. Abrir en el navegador: `http://localhost:3000/`.
+**Figura 3**  
+*Verificación de persistencia en Amazon RDS MySQL tras compra en Checkout*  
+> `[INSERTAR CAPTURA CON BORDE NEGRO 1px: Consulta SQL SELECT sobre boletas, detalle_boletas y productos mostrando el descuento de stock]`  
+*Nota: Esquema `pasteleria_mil_sabores_db` en Amazon RDS.*

@@ -1,106 +1,109 @@
-# Manual de Usuario
-## Pastelería Mil Sabores — Plataforma Web de Comercio Electrónico
-### Asignatura: DSY1104 - Desarrollo Fullstack II (Duoc UC)
+# Manual de Usuario — Pastelería Mil Sabores
+**Versión:** 2.0 (Evaluación Final Transversal · AWS + API REST v1)  
+**Asignatura:** DSY1104 – Desarrollo Fullstack II (Duoc UC)  
+**Equipo Desarrollador:** Vicente Guzmán · Guillermo Manríquez · Daniel Parada  
+
+> **Norma de evidencias (Duoc UC):** Al exportar este documento a PDF/Word, cada figura debe mantener su **Número**, **Título en cursiva**, **Imagen con borde negro de `1px`** y **Nota con ruta**.
 
 ---
 
 ## 1. Introducción
-El presente manual describe el funcionamiento integral de la plataforma de comercio electrónico de **Pastelería Mil Sabores**, orientada a la venta online de productos de repostería artesanal, gestión de pedidos y administración interna.
+
+Este manual explica cómo desplegar, configurar y utilizar la plataforma de comercio electrónico **Pastelería Mil Sabores**, compuesta por dos repositorios públicos desacoplados:
+
+- **Frontend (React 18 + Vite + Bootstrap 5):** https://github.com/vguzc/Pasteleria_Mil_Sabores_P1_FSII
+- **Backend (Spring Boot 3.3 + Java 21 + MySQL + JWT + Swagger):** https://github.com/vguzc/Pasteleria_Mil_Sabores_Backend_FSII
+- **Infraestructura Cloud:** **AWS Academy Learner Lab** (Amazon EC2 + Nginx Reverse Proxy + Amazon RDS MySQL 8 + Amazon S3).
 
 ---
 
-## 2. Cuentas de Acceso Preconfiguradas (Credenciales de Prueba)
+## 2. Requisitos e Instalación
 
-Para probar todos los roles y permisos del sistema, se encuentran disponibles las siguientes credenciales:
+### 2.1 Acceso en la Nube (AWS Academy Learner Lab — Producción)
+1. Abrir el navegador y acceder a la URL pública de la instancia EC2: `http://<IP-PUBLICA-EC2>/`
+2. La API REST versionada opera en `http://<IP-PUBLICA-EC2>/api/v1/` y Swagger UI en `http://<IP-PUBLICA-EC2>/swagger-ui.html`.
 
-| Rol | Correo Electrónico | Contraseña | Vistas y Funcionalidades Disponibles |
+**Figura 1**  
+*Instancia Amazon RDS MySQL 8 y EC2 en ejecución en AWS Academy Learner Lab*  
+> `[INSERTAR CAPTURA CON BORDE NEGRO 1px: Consola de AWS mostrando RDS pasteleria_mil_sabores_db y EC2 en estado Available/Running]`  
+*Nota: Infraestructura cloud desplegada en AWS Academy Learner Lab. Ruta: Consola AWS → EC2 / RDS.*
+
+### 2.2 Ejecución Local (Respaldo Reproducible)
+1. **Base de datos MySQL 8 (XAMPP o local):** importar `database/pasteleria_mil_sabores.sql` (o dejar que Hibernate + `DataSeeder` creen esquema y datos semilla automáticamente).
+2. **Backend:** en `Pasteleria_Mil_Sabores_Backend_FSII`, ejecutar `mvn spring-boot:run` (puerto `8080`).
+3. **Frontend:** en `Pasteleria_Mil_Sabores_P1_FSII`, ejecutar `npm install` y luego `npm run dev` (`http://localhost:3000/`).
+
+**Figura 2**  
+*Arranque del Backend Spring Boot 3.3 y Frontend Vite*  
+> `[INSERTAR CAPTURA CON BORDE NEGRO 1px: Consolas mostrando Tomcat started on port 8080 y VITE ready en http://localhost:3000/]`  
+*Nota: Entorno local configurado mediante `.env.development` apuntando a `http://localhost:8080/api/v1`.*
+
+---
+
+## 3. Cuentas de Prueba y Matriz de Permisos
+
+| Rol | Correo Electrónico | Contraseña | Permisos Habilitados (Frontend + Backend) |
 | :--- | :--- | :--- | :--- |
-| **Administrador** | `admin@duoc.cl` | `admin123` | Control total: Catálogo, Categorías, Pedidos, Usuarios y Reportes. |
-| **Vendedor** | `vendedor@milsabores.cl` | `venta123` | Consulta de productos y categorías, y gestión de pedidos. |
-| **Cliente** | `pedro.hacker20@example.com` | `clave123` | Compra, Carrito, Historial de pedidos y Mi Cuenta. |
+| **Administrador** | `admin@duoc.cl` | `admin123` | Acceso total: Dashboard, Órdenes/Boletas (cambio de estado), CRUD Productos (stock crítico y precio `0 = FREE`), CRUD Categorías, CRUD Usuarios (protegido contra borrado de admins), Reportes y Perfil. |
+| **Vendedor** | `vendedor@milsabores.cl` | `venta123` | **Solo lectura operativa:** Listado y detalle de **Productos & Stock** y listado y detalle de **Órdenes / Boletas**. El resto de módulos permanece oculto y bloqueado (`403 Forbidden` en API). |
+| **Cliente Senior (50+)** | `prueba1@gmail.com` | `clave123` | Tienda, carrito, checkout con autofill, cupón `FELICES50` (−50%), Mi Cuenta e historial. |
+| **Cliente Duoc UC** | `alumno.ejemplo@duocuc.cl` | `clave123` | Tienda, carrito, checkout y convenio institucional `DUOC10` (−10% exclusivo dominios Duoc UC). |
+| **Cliente General** | `pedro.hacker20@example.com` | `clave123` | Tienda, carrito, checkout y visualización de boleta oficial. |
 
 ---
 
-## 3. Módulos de la Tienda Online (Cliente)
+## 4. Uso de la Tienda Pública (Cliente)
 
-### 3.1 Página de Inicio (Home)
-Presenta el slider promocional artesanal, las categorías destacadas, productos en oferta y llamada a la acción para el Club Mil Sabores.
-> *[INSERTAR CAPTURA DE PANTALLA: Página de inicio con carrusel y catálogo]*
+1. **Inicio (`/`):** carrusel artesanal, especialidades destacadas e historia de la pastelería.
+2. **Catálogo (`/productos`) y Categorías (`/categorias`):** búsqueda en tiempo real, ordenamiento, agrupación por categorías y fichas con selector de porciones (`1P`, `8P`, `20P`), etiqueta `FREE` cuando el precio es `$0` y control de stock disponible.
+3. **Ofertas (`/ofertas`), Nosotros (`/nosotros`), Blog & Recetas (`/blogs`):** incluye video tutorial embebido de YouTube en detalle de receta y sección **Equipo Desarrollador** en Nosotros.
+4. **Contacto (`/contacto`):** validaciones en tiempo real de nombre (máx. 100), correo (máx. 100), teléfono chileno y mensaje (máx. 500 con contador).
+5. **Registro (`/registro`) e Inicio de Sesión (`/login`):** registro abierto a cualquier correo válido, validación de RUN chileno (Módulo 11), contraseña entre 4 y 10 caracteres y persistencia de sesión JWT tras recargar la página (`F5`).
+6. **Bolsa (`/carrito`), Checkout (`/checkout`) y Boleta (`/compra-exitosa`):**
+   - Reglas de despacho: sobre `$30.000` gratis; `$20.000`–`$29.999` `$1.990`; bajo `$20.000` `$3.990`; retiro en sucursal siempre gratis (`$0`).
+   - Cupones: `FELICES50` (−50%) y `DUOC10` (−10% para dominios Duoc UC).
+   - Al confirmar compra se invoca `POST /api/v1/boletas`, se descuenta el stock en MySQL y se emite la Boleta Oficial SII (con opción de imprimir PDF).
 
-### 3.2 Catálogo de Productos y Filtros
-Permite explorar todos los productos de la tienda, filtrar por categoría (Tortas Cuadradas, Circulares, Sin Azúcar, etc.), ordenar por precio y buscar por nombre en tiempo real.
-> *[INSERTAR CAPTURA DE PANTALLA: Vista del catálogo de productos con filtros]*
+**Figura 3**  
+*Vista de Categorías y Catálogo con filtros activos*  
+> `[INSERTAR CAPTURA CON BORDE NEGRO 1px: Pantalla /categorias mostrando grilla de categorías y tarjetas de productos]`  
+*Nota: Ruta: `http://<IP-PUBLICA-EC2>/#/categorias`.*
 
-### 3.3 Detalle del Producto
-Muestra la fotografía de alta calidad, precio regular, precio con descuento (si aplica), descripción artesanal, selector de porciones y botón para agregar al carrito de compras.
-> *[INSERTAR CAPTURA DE PANTALLA: Ficha de detalle de un producto]*
-
-### 3.4 Carrito de Compras y Agendamiento
-* **Drawer lateral y vista completa del carrito**: Modificación de cantidades, cálculo de subtotal, IVA (19%) y total.
-* **Agendamiento**: Selección de fecha de entrega y horario preferente.
-* **Modalidad de retiro o despacho**: Selección entre sucursales de retiro (Chicureo, Providencia, Las Condes) o despacho a domicilio con autocompletado de regiones y comunas de Chile.
-> *[INSERTAR CAPTURA DE PANTALLA: Vista del carrito de compras con opciones de entrega]*
-
-### 3.5 Proceso de Checkout y Boleta Oficial
-Paso final de confirmación de compra con selección de método de pago (Webpay Plus, Transferencia, Débito). Al confirmar, se genera la orden en la base de datos MySQL y se emite la **Boleta Oficial Electrónica** con desglose de impuestos y número de orden único.
-> *[INSERTAR CAPTURA DE PANTALLA: Pantalla de confirmación y Boleta Oficial con número de orden]*
+**Figura 4**  
+*Página Nosotros con sección Equipo Desarrollador*  
+> `[INSERTAR CAPTURA CON BORDE NEGRO 1px: Sección Equipo Desarrollador en /nosotros con Vicente Guzmán, Guillermo Manríquez y Daniel Parada]`  
+*Nota: Ruta: `http://<IP-PUBLICA-EC2>/#/nosotros`.*
 
 ---
 
-## 4. Módulo de Autenticación y Cuentas
+## 5. Panel de Gestión (`/admin`)
 
-### 4.1 Inicio de Sesión (Login)
-Permite a los usuarios identificarse con su correo y contraseña. El sistema consulta al backend en Spring Boot y almacena el token JWT correspondiente.
-* Los usuarios administradores o vendedores son redirigidos automáticamente al **Panel de Gestión**.
-* Los clientes son dirigidos a **Mi Cuenta**.
-> *[INSERTAR CAPTURA DE PANTALLA: Formulario de inicio de sesión]*
+### 5.1 Vista Administrador (`admin@duoc.cl`)
+- **Dashboard (`/admin`):** métricas en vivo de boletas, monto facturado, productos con stock crítico y usuarios.
+- **Órdenes y Boletas (`/admin/ordenes`):** búsqueda, filtros por estado, actualización de estado (`PATCH /api/v1/boletas/{id}/estado`) y modal **Mostrar Boleta**.
+- **Productos & Stock (`/admin/productos`):** CRUD completo (`POST/PUT/DELETE /api/v1/productos`), filtro de stock crítico configurable por producto (`stockCritico`) y precio `0 = FREE`.
+- **Categorías (`/admin/categorias`):** CRUD completo con protección ante eliminación si existen productos asignados.
+- **Usuarios (`/admin/usuarios`):** CRUD completo con RUN Módulo 11, historial de compras por usuario y bloqueo contra eliminación de administradores.
+- **Reportes (`/admin/reportes`) y Perfil (`/admin/perfil`):** facturación bruta, descuentos, IVA 19% y ranking Top 5 productos.
 
-### 4.2 Registro de Nuevos Clientes
-Formulario completo con validación de formato de correo, contraseña mínima de 6 caracteres y **validación matemática de RUT chileno (Módulo 11)**. Al registrarse, el cliente queda autenticado inmediatamente.
-> *[INSERTAR CAPTURA DE PANTALLA: Formulario de registro con validaciones]*
+### 5.2 Vista Vendedor (`vendedor@milsabores.cl`)
+Al iniciar sesión como vendedor el sistema redirige automáticamente a `/admin/productos`. El menú lateral muestra **únicamente** **Órdenes / Boletas** y **Productos & Stock** en modo solo lectura (con botón **Ver Detalle** y **Mostrar Boleta**). Cualquier intento de acceder por URL a `/admin/usuarios`, `/admin/categorias`, `/admin/reportes` o `/admin/perfil` redirige a `/admin/productos`, y cualquier intento directo de escritura a la API devuelve `403 Forbidden`.
 
-### 4.3 Mi Cuenta
-Área privada del cliente donde puede visualizar su información de contacto, dirección de despacho predeterminada y el historial detallado de pedidos realizados.
-> *[INSERTAR CAPTURA DE PANTALLA: Panel de Mi Cuenta del cliente]*
-
----
-
-## 5. Panel de Gestión Administrativo (`/admin`)
-
-El acceso a este módulo está estrictamente protegido por roles tanto en el frontend como en el backend.
-
-### 5.1 Dashboard General
-Muestra métricas operativas clave: total de ventas recaudadas, número de pedidos realizados, cantidad de productos activos en catálogo y usuarios registrados.
-> *[INSERTAR CAPTURA DE PANTALLA: Dashboard administrativo con tarjetas de métricas]*
-
-### 5.2 Gestión de Productos (CRUD)
-Administradores y vendedores pueden consultar el catálogo y su stock. Solo el administrador puede:
-* Crear nuevos productos con asignación de categoría, precio, stock y estado de oferta.
-* Editar precios o modificar datos.
-* Eliminar productos.
-> *[INSERTAR CAPTURA DE PANTALLA: Tabla de productos y modal de creación/edición]*
-
-### 5.3 Gestión de Categorías (CRUD)
-Administración de las familias de productos de la pastelería. Los vendedores pueden consultar las categorías. Solo los administradores pueden crearlas, editarlas y eliminarlas.
-> *[INSERTAR CAPTURA DE PANTALLA: Gestión de categorías]*
-
-### 5.4 Gestión de Órdenes y Ventas
-Listado de todas las compras procesadas en la tienda, con detalle del cliente, fecha, total pagado, método de entrega y estado de la orden.
-> *[INSERTAR CAPTURA DE PANTALLA: Listado de órdenes de compra]*
-
-### 5.5 Administración de Usuarios (Exclusivo Administrador)
-Permite revisar las cuentas registradas, modificar sus roles (`ROLE_CLIENTE`, `ROLE_VENDEDOR`, `ROLE_ADMINISTRADOR`) o dar de baja accesos.
-> *[INSERTAR CAPTURA DE PANTALLA: Tabla de usuarios con botones de cambio de rol]*
+**Figura 5**  
+*Panel de Vendedor con accesos estrictamente restringidos*  
+> `[INSERTAR CAPTURA CON BORDE NEGRO 1px: Vista /admin/productos con sesión vendedor mostrando solo Órdenes y Productos en el menú lateral y botón Ver Detalle]`  
+*Nota: Ruta: `http://<IP-PUBLICA-EC2>/#/admin/productos`.*
 
 ---
 
-## 6. Documentación de la API REST en Swagger UI
+## 6. Uso de Swagger UI (`/swagger-ui.html`)
 
-Para explorar y probar interactivamente los servicios REST del backend:
-1. Asegurarse de tener el backend en ejecución en el puerto 8080.
-2. Ingresar desde cualquier navegador a:
-   ```plaintext
-   http://localhost:8080/swagger-ui.html
-   ```
-3. Utilizar el botón **Authorize** para ingresar el token JWT obtenido desde `/api/auth/login` y probar peticiones protegidas.
-> *[INSERTAR CAPTURA DE PANTALLA: Interfaz interactiva de Swagger UI]*
+1. Abrir `http://<IP-PUBLICA-EC2>/swagger-ui.html` (o `http://localhost:8080/swagger-ui.html`).
+2. Ejecutar `POST /api/v1/auth/login` con `admin@duoc.cl` / `admin123` y copiar el campo `token`.
+3. Pulsar **Authorize**, pegar el token JWT (sin prefijo `Bearer`, Swagger lo agrega automáticamente) y confirmar.
+4. Probar cualquier endpoint protegido con **Try it out**.
+
+**Figura 6**  
+*Interfaz interactiva de Swagger UI autenticada con JWT Bearer*  
+> `[INSERTAR CAPTURA CON BORDE NEGRO 1px: Swagger UI desplegando los 6 módulos /api/v1 y candado Authorize cerrado]`  
+*Nota: Ruta: `http://<IP-PUBLICA-EC2>/swagger-ui.html`.*
