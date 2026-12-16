@@ -40,7 +40,6 @@ export default function AdminUsers() {
       showFeedback(`Usuario "${user.nombre}" eliminado.`);
     }
   };
-
   const handleSave = (userData) => {
     if (editingUser) {
       userService.update(editingUser.id, userData);

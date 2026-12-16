@@ -34,6 +34,8 @@ export default function AdminProducts() {
   };
 
   const handleDelete = (id, nombre) => {
+    if (!isAdmin) return;
+
     if (window.confirm(`¿Estás seguro de que deseas eliminar "${nombre}"?`)) {
       productService.delete(id);
       loadData();
@@ -42,6 +44,8 @@ export default function AdminProducts() {
   };
 
   const handleSaveProduct = (prodData) => {
+    if (!isAdmin) return;
+
     if (editingProduct) {
       productService.update(editingProduct.id, prodData);
       showFeedback(`Producto "${prodData.nombre}" actualizado.`);
@@ -206,13 +210,13 @@ export default function AdminProducts() {
                   <th className="text-end" style={{ width: '100px', color: 'var(--color-espresso)' }}>Precio</th>
                   <th className="text-center" style={{ width: '90px', color: 'var(--color-espresso)' }}>Stock</th>
                   <th className="text-center" style={{ width: '90px', color: 'var(--color-espresso)' }}>Estado</th>
-                  <th className="text-center" style={{ width: '130px', color: 'var(--color-espresso)' }}>Acciones</th>
+                  {isAdmin && <th className="text-center" style={{ width: '130px', color: 'var(--color-espresso)' }}>Acciones</th>}
                 </tr>
               </thead>
               <tbody>
                 {displayedProducts.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="text-center py-4 text-muted">
+                    <td colSpan={isAdmin ? 8 : 7} className="text-center py-4 text-muted">
                       No se encontraron productos que coincidan con los criterios.
                     </td>
                   </tr>

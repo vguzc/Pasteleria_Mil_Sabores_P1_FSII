@@ -1,58 +1,69 @@
-# Pasteleria Mil Sabores - Evaluacion Parcial N 2 (Fullstack II)
-## Frontend Moderno en React 18 + Suite de Pruebas Unitarias con Jasmine y Karma
+# Pastelería Mil Sabores
 
-Repositorio oficial para la **Evaluacion Parcial N 2** de la asignatura **Desarrollo Fullstack II (DSY1104)** de **Duoc UC**.
+Tienda web desarrollada para la asignatura **Desarrollo Fullstack II (DSY1104)** de Duoc UC. Incluye catálogo, carrito, compra simulada y un panel de administración para gestionar productos, categorías, usuarios y pedidos.
 
-El proyecto corresponde a la migracion y evolucion integral de la tienda de comercio electronico **Pasteleria Mil Sabores** hacia un frontend modular basado en **React 18 (Vite 5)**, diseno responsivo con **Bootstrap 5**, arquitectura orientada al principio de **Single Responsibility**, persistencia reactiva simulada con LocalStorage (CRUD) y aseguramiento de calidad con **11 pruebas unitarias automatizadas en Jasmine y Karma (11/11 - 100% exito)**.
+[Ver demo en GitHub Pages](https://vguzc.github.io/Pasteleria_Mil_Sabores_P1_FSII/)
 
----
+## Estado de la integración
 
-## Despliegue en Vivo (GitHub Pages)
+| Área | Implementación actual |
+| --- | --- |
+| Frontend | React 18, Vite, React Router y Bootstrap 5. |
+| Inicio de sesión y registro | El frontend intenta usar la API de Spring Boot con JWT y puede operar con datos locales. El registro también guarda una copia en el navegador. |
+| Catálogo, pedidos y mantenedores | Las pantallas actuales usan `localStorage`. Los cambios quedan en el navegador donde se realizan. |
+| API REST | Spring Boot, Spring Security, Spring Data JPA y MySQL. Swagger permite probar los endpoints de autenticación, productos, categorías, usuarios y órdenes. |
+| Demo pública | GitHub Pages publica el frontend. El backend se ejecuta por separado y el cliente HTTP apunta a `localhost:8080`. |
 
-Para probar e iniciar la aplicacion web directamente desde el navegador sin necesidad de instalacion local, accede al siguiente enlace oficial:
+## Ejecución local
 
-- **Enlace de la aplicacion en GitHub Pages:** [https://vguzc.github.io/Pasteleria_Mil_Sabores_P1_FSII/](https://vguzc.github.io/Pasteleria_Mil_Sabores_P1_FSII/)
+### 1. Preparar la base de datos
 
----
+Inicia MySQL o MariaDB. Si usas XAMPP, puedes importar [pasteleria_mil_sabores.sql](database/pasteleria_mil_sabores.sql) desde phpMyAdmin. El script crea la base `pasteleria_mil_sabores_db` y carga datos de ejemplo.
 
-## Inicio Rapido (Instrucciones de Ejecucion)
+**Usa una base de desarrollo.** El script elimina y vuelve a crear las tablas existentes de esa base. Si tu servidor usa otro puerto o credenciales, ajusta la conexión en [application.properties](backend/src/main/resources/application.properties).
 
-### 1. Prerrequisitos
-- **Node.js**: v18+ (probado en Node.js v24)
-- **Navegador**: Google Chrome (requerido para el ejecutor headless de Karma)
+### 2. Iniciar el backend
 
-### 2. Instalacion de dependencias
+Con **Java 21** y **Maven** instalados, ejecuta desde la raíz del repositorio:
+
 ```bash
-npm install
+cd backend
+mvn spring-boot:run
 ```
 
-### 3. Levantar el servidor de desarrollo
+La API escucha en `http://localhost:8080/api`. Puedes explorar los endpoints en [Swagger UI](http://localhost:8080/swagger-ui.html).
+
+### 3. Iniciar el frontend
+
+En otra terminal, desde la raíz del repositorio, ejecuta con **Node.js 18 o superior**:
+
 ```bash
+npm ci
 npm run dev
-# o alternativamente:
-npm start
 ```
-La aplicacion estara disponible en `http://localhost:3000/`.
 
-### 4. Ejecutar la suite de pruebas unitarias automatizadas (Karma + Jasmine)
+Abre [http://localhost:3000](http://localhost:3000). Si quieres explorar solo la demo local del frontend, puedes comenzar directamente por este paso.
+
+## Cuentas demo del frontend
+
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Administrador | `admin@duoc.cl` | `admin123` |
+| Vendedor | `vendedor@milsabores.cl` | `venta123` |
+| Cliente general | `pedro.hacker20@example.com` | `clave123` |
+| Cliente mayor de 50 años | `prueba1@gmail.com` | `clave123` |
+| Cliente Duoc UC | `alumno.ejemplo@duocuc.cl` | `clave123` |
+
+## Pruebas y compilación
+
 ```bash
 npm test
-```
-Ejecuta las 11 pruebas unitarias sobre `ChromeHeadless` y emite el reporte detallado en terminal:
-```plaintext
-Chrome Headless: Executed 11 of 11 SUCCESS (0.10 secs)
-TOTAL: 11 SUCCESS
-```
-
-### 5. Compilar para produccion (Build)
-```bash
 npm run build
 ```
-Genera la version optimizada de distribucion en la carpeta `dist/`.
 
----
+La suite del frontend contiene 11 casos con Jasmine y Karma y requiere Google Chrome. Cubre componentes de React, eventos, estado, servicios simulados y cálculos del carrito. El [resultado de pruebas registrado](resultado-testing.txt) corresponde a la ejecución guardada en el repositorio. La compilación de Vite genera el sitio en `dist/`.
 
-## Cuentas de Acceso de Prueba (Demo)
+## Estructura y documentación
 
 El sistema incluye credenciales precargadas para facilitar la revision y evaluacion academica:
 
