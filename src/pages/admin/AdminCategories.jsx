@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { categoryService, productService } from '../../services/db';
+import { categoriasApi, productosApi } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import CategoryModal from '../../components/admin/CategoryModal';
 
@@ -11,9 +12,19 @@ export default function AdminCategories() {
   const [editingCategory, setEditingCategory] = useState(null);
   const [feedback, setFeedback] = useState('');
 
-  const loadData = () => {
+  const loadData = async () => {
     setCategories(categoryService.getAll());
     setProducts(productService.getAll());
+    try {
+      const [remoteCats, remoteProds] = await Promise.all([
+        categoriasApi.getAll(),
+        productosApi.getAll()
+      ]);
+      if (Array.isArray(remoteCats)) setCategories(remoteCats);
+      if (Array.isArray(remoteProds)) setProducts(remoteProds);
+    } catch {
+      // Respaldo local
+    }
   };
 
   useEffect(() => {
@@ -30,7 +41,7 @@ export default function AdminCategories() {
     setModalOpen(true);
   };
 
-  const handleDelete = (id, nombre) => {
+  const handleDelete = async (id, nombre) => {
     if (!isAdmin) return;
 
     const associatedProds = products.filter(p => p.categoria.toLowerCase() === nombre.toLowerCase());
@@ -40,24 +51,46 @@ export default function AdminCategories() {
     }
 
     if (window.confirm(`¿Estás seguro de que deseas eliminar la categoría "${nombre}"?`)) {
-      categoryService.delete(id);
-      loadData();
+      try {
+        await categoriasApi.delete(id);
+      } catch (err) {
+        if (!err.isNetworkError) {
+          showFeedback(err.message || 'No se pudo eliminar la categoría.');
+          return;
+        }
+        categoryService.delete(id);
+      }
+      await loadData();
       showFeedback(`Categoría "${nombre}" eliminada.`);
     }
   };
 
-  const handleSave = (catData) => {
+  const handleSave = async (catData) => {
     if (!isAdmin) return;
 
-    if (editingCategory) {
-      categoryService.update(editingCategory.id, catData);
-      showFeedback(`Categoría "${catData.nombre}" actualizada.`);
-    } else {
-      categoryService.create(catData);
-      showFeedback(`Categoría "${catData.nombre}" creada exitosamente.`);
+    try {
+      if (editingCategory) {
+        await categoriasApi.update(editingCategory.id, catData);
+        showFeedback(`Categoría "${catData.nombre}" actualizada.`);
+      } else {
+        await categoriasApi.create(catData);
+        showFeedback(`Categoría "${catData.nombre}" creada exitosamente.`);
+      }
+    } catch (err) {
+      if (!err.isNetworkError) {
+        showFeedback(err.message || 'Error al guardar la categoría.');
+        return;
+      }
+      if (editingCategory) {
+        categoryService.update(editingCategory.id, catData);
+        showFeedback(`Categoría "${catData.nombre}" actualizada.`);
+      } else {
+        categoryService.create(catData);
+        showFeedback(`Categoría "${catData.nombre}" creada exitosamente.`);
+      }
     }
     setModalOpen(false);
-    loadData();
+    await loadData();
   };
 
   const showFeedback = (msg) => {

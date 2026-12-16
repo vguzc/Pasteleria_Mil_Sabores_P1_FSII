@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { productService, categoryService } from '../../services/db';
+import { productosApi, categoriasApi } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import ProductModal from '../../components/admin/ProductModal';
 
@@ -14,9 +15,19 @@ export default function AdminProducts() {
   const [detailProduct, setDetailProduct] = useState(null);
   const [feedback, setFeedback] = useState('');
 
-  const loadData = () => {
+  const loadData = async () => {
     setProducts(productService.getAll());
     setCategories(categoryService.getAll());
+    try {
+      const [remoteProds, remoteCats] = await Promise.all([
+        productosApi.getAll(),
+        categoriasApi.getAll()
+      ]);
+      if (Array.isArray(remoteProds)) setProducts(remoteProds);
+      if (Array.isArray(remoteCats)) setCategories(remoteCats);
+    } catch {
+      // Modo local de respaldo
+    }
   };
 
   useEffect(() => {
@@ -33,28 +44,50 @@ export default function AdminProducts() {
     setModalOpen(true);
   };
 
-  const handleDelete = (id, nombre) => {
+  const handleDelete = async (id, nombre) => {
     if (!isAdmin) return;
 
     if (window.confirm(`¿Estás seguro de que deseas eliminar "${nombre}"?`)) {
-      productService.delete(id);
-      loadData();
+      try {
+        await productosApi.delete(id);
+      } catch (err) {
+        if (!err.isNetworkError) {
+          showFeedback(err.message || 'No se pudo eliminar el producto.');
+          return;
+        }
+        productService.delete(id);
+      }
+      await loadData();
       showFeedback(`Producto "${nombre}" eliminado correctamente.`);
     }
   };
 
-  const handleSaveProduct = (prodData) => {
+  const handleSaveProduct = async (prodData) => {
     if (!isAdmin) return;
 
-    if (editingProduct) {
-      productService.update(editingProduct.id, prodData);
-      showFeedback(`Producto "${prodData.nombre}" actualizado.`);
-    } else {
-      productService.create(prodData);
-      showFeedback(`Producto "${prodData.nombre}" creado exitosamente.`);
+    try {
+      if (editingProduct) {
+        await productosApi.update(editingProduct.id, prodData);
+        showFeedback(`Producto "${prodData.nombre}" actualizado en el servidor.`);
+      } else {
+        await productosApi.create(prodData);
+        showFeedback(`Producto "${prodData.nombre}" creado exitosamente en el servidor.`);
+      }
+    } catch (err) {
+      if (!err.isNetworkError) {
+        showFeedback(err.message || 'Error al guardar el producto.');
+        return;
+      }
+      if (editingProduct) {
+        productService.update(editingProduct.id, prodData);
+        showFeedback(`Producto "${prodData.nombre}" actualizado.`);
+      } else {
+        productService.create(prodData);
+        showFeedback(`Producto "${prodData.nombre}" creado exitosamente.`);
+      }
     }
     setModalOpen(false);
-    loadData();
+    await loadData();
   };
 
   const showFeedback = (msg) => {

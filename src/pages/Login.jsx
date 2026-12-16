@@ -28,7 +28,7 @@ export default function Login() {
       return;
     }
 
-    const res = login(correoLimpio, clave);
+    const res = await login(correoLimpio, clave);
     if (res.success) {
       if (res.user.rol === 'administrador') {
         navigate('/admin');

@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { userService } from '../services/db';
-import { authApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { REGIONES_Y_COMUNAS, validarRutChileno } from '../services/chileData';
 import AlertMessage from '../components/common/AlertMessage';
@@ -23,7 +21,7 @@ export default function Register() {
 
   const [error, setError] = useState('');
   const [rutValido, setRutValido] = useState(null);
-  const { login } = useAuth();
+  const { register } = useAuth();
   const navigate = useNavigate();
 
   const comunasDisponibles = REGIONES_Y_COMUNAS.find(r => r.region === formData.region)?.comunas || [];
@@ -99,28 +97,20 @@ export default function Register() {
       apellidos: formData.apellidos.trim(),
       correo: formData.correo.trim().toLowerCase(),
       clave: formData.clave,
-      rol: 'cliente',
       rut: formData.rut.trim(),
-      fechaNacimiento: formData.fechaNacimiento,
+      fechaNacimiento: formData.fechaNacimiento || null,
       direccion: formData.direccion.trim(),
       departamento: formData.departamento.trim(),
       region: formData.region,
       comuna: formData.comuna
     };
 
-    // Intentar registrar en el Backend Spring Boot con JWT
-    try {
-      await authApi.registro(payload);
-    } catch (apiErr) {
-      console.warn('Registro en backend no disponible, registrando localmente:', apiErr.message);
+    const res = await register(payload);
+    if (res.success) {
+      navigate('/mi-cuenta');
+    } else {
+      setError(res.message || 'No se pudo completar el registro.');
     }
-
-    // Persistencia local
-    const newUser = userService.create(payload);
-
-    // Iniciar sesión automática con JWT / local
-    await login(newUser.correo, payload.clave);
-    navigate('/mi-cuenta');
   };
 
   return (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { userService, orderService } from '../../services/db';
+import { usuariosApi, boletasApi } from '../../services/api';
 import UserModal from '../../components/admin/UserModal';
 
 export default function AdminUsers() {
@@ -10,9 +11,19 @@ export default function AdminUsers() {
   const [historyUser, setHistoryUser] = useState(null);
   const [feedback, setFeedback] = useState('');
 
-  const loadData = () => {
+  const loadData = async () => {
     setUsers(userService.getAll());
     setOrders(orderService.getAll());
+    try {
+      const [remoteUsers, remoteOrders] = await Promise.all([
+        usuariosApi.getAll(),
+        boletasApi.getAll()
+      ]);
+      if (Array.isArray(remoteUsers)) setUsers(remoteUsers);
+      if (Array.isArray(remoteOrders)) setOrders(remoteOrders);
+    } catch {
+      // Modo local de respaldo
+    }
   };
 
   useEffect(() => {
@@ -29,27 +40,50 @@ export default function AdminUsers() {
     setModalOpen(true);
   };
 
-  const handleDelete = (user) => {
+  const handleDelete = async (user) => {
     if (user.rol === 'administrador') {
       showFeedback('Las cuentas con rol administrador no pueden eliminarse.');
       return;
     }
     if (window.confirm(`¿Estás seguro de que deseas eliminar al usuario "${user.nombre}"?`)) {
-      userService.delete(user.id);
-      loadData();
+      try {
+        await usuariosApi.delete(user.id);
+      } catch (err) {
+        if (!err.isNetworkError) {
+          showFeedback(err.message || 'No se pudo eliminar al usuario.');
+          return;
+        }
+        userService.delete(user.id);
+      }
+      await loadData();
       showFeedback(`Usuario "${user.nombre}" eliminado.`);
     }
   };
-  const handleSave = (userData) => {
-    if (editingUser) {
-      userService.update(editingUser.id, userData);
-      showFeedback(`Usuario "${userData.nombre}" actualizado.`);
-    } else {
-      userService.create(userData);
-      showFeedback(`Usuario "${userData.nombre}" registrado exitosamente.`);
+
+  const handleSave = async (userData) => {
+    try {
+      if (editingUser) {
+        await usuariosApi.update(editingUser.id, userData);
+        showFeedback(`Usuario "${userData.nombre}" actualizado.`);
+      } else {
+        await usuariosApi.create(userData);
+        showFeedback(`Usuario "${userData.nombre}" registrado exitosamente.`);
+      }
+    } catch (err) {
+      if (!err.isNetworkError) {
+        showFeedback(err.message || 'Error al guardar usuario.');
+        return;
+      }
+      if (editingUser) {
+        userService.update(editingUser.id, userData);
+        showFeedback(`Usuario "${userData.nombre}" actualizado.`);
+      } else {
+        userService.create(userData);
+        showFeedback(`Usuario "${userData.nombre}" registrado exitosamente.`);
+      }
     }
     setModalOpen(false);
-    loadData();
+    await loadData();
   };
 
   const showFeedback = (msg) => {

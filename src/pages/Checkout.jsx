@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { orderService, productService, SUCURSALES_RETIRO, isDuocEmail } from '../services/db';
+import { boletasApi } from '../services/api';
 import { REGIONES_Y_COMUNAS } from '../services/chileData';
 import QuantitySelector from '../components/cart/QuantitySelector';
 import AlertMessage from '../components/common/AlertMessage';
@@ -200,8 +201,8 @@ export default function Checkout() {
       return;
     }
 
-    // Proceso de compra exitosa
-    setTimeout(() => {
+    // Proceso de compra exitosa (API REST /api/v1/boletas con respaldo local si está offline)
+    setTimeout(async () => {
       const orderPayload = {
         cliente: {
           nombre: formData.nombre.trim(),
@@ -232,11 +233,33 @@ export default function Checkout() {
         total: totals.total
       };
 
-      const newOrder = orderService.create(orderPayload);
+      let newOrder = null;
+      try {
+        newOrder = await boletasApi.create({
+          cliente: orderPayload.cliente,
+          agendamiento: orderPayload.agendamiento,
+          items: cart.map(it => ({
+            id: it.id,
+            cantidad: it.cantidad,
+            precio: it.precio,
+            nombre: it.nombre,
+            imagen: it.imagen
+          })),
+          cupon: orderPayload.cupon
+        });
+      } catch (apiErr) {
+        if (!apiErr.isNetworkError) {
+          setIsProcessing(false);
+          setError(apiErr.message || 'No se pudo registrar la boleta en el servidor.');
+          return;
+        }
+        newOrder = orderService.create(orderPayload);
+      }
+
       clearCart();
       setIsProcessing(false);
       navigate(`/compra-exitosa/${newOrder.numeroOrden}`, { state: { order: newOrder } });
-    }, 900);
+    }, 600);
   };
 
   const formatPrice = (val) => new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(val || 0);

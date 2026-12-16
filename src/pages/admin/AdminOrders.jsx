@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { orderService } from '../../services/db';
+import { boletasApi } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import ReceiptModal from '../../components/admin/ReceiptModal';
 
@@ -10,8 +11,16 @@ export default function AdminOrders() {
   const [statusFilter, setStatusFilter] = useState('todos');
   const [selectedReceipt, setSelectedReceipt] = useState(null);
 
-  const loadOrders = () => {
+  const loadOrders = async () => {
     setOrders(orderService.getAll());
+    try {
+      const remoteOrders = await boletasApi.getAll();
+      if (Array.isArray(remoteOrders)) {
+        setOrders(remoteOrders);
+      }
+    } catch {
+      // Respaldo local
+    }
   };
 
   useEffect(() => {
@@ -20,9 +29,15 @@ export default function AdminOrders() {
     return () => window.removeEventListener('storage-updated', loadOrders);
   }, []);
 
-  const handleStatusChange = (orderId, newStatus) => {
-    orderService.updateStatus(orderId, newStatus);
-    loadOrders();
+  const handleStatusChange = async (order, newStatus) => {
+    if (!isAdmin) return;
+    try {
+      await boletasApi.updateStatus(order.dbId || order.id, newStatus);
+    } catch (err) {
+      if (!err.isNetworkError) return;
+      orderService.updateStatus(order.id, newStatus);
+    }
+    await loadOrders();
   };
 
   // Métricas y conteos de boletas
@@ -260,7 +275,7 @@ export default function AdminOrders() {
                           <select
                             className="form-select form-select-sm py-0 fw-semibold"
                             value={ord.estado}
-                            onChange={(e) => handleStatusChange(ord.id, e.target.value)}
+                            onChange={(e) => handleStatusChange(ord, e.target.value)}
                             style={{ width: '140px', margin: '0 auto', borderColor: 'var(--color-borde)', color: 'var(--color-espresso)' }}
                           >
                             <option value="Pagada">Pagada</option>
