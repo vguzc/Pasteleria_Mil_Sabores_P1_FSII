@@ -58,18 +58,33 @@ export default function Register() {
     e.preventDefault();
     setError('');
 
-    if (!formData.nombre.trim() || !formData.apellidos.trim() || !formData.correo.trim()) {
-      setError('Por favor completa todos los campos requeridos.');
+    if (!formData.nombre.trim() || formData.nombre.trim().length > 50) {
+      setError('El nombre es obligatorio (máximo 50 caracteres).');
       return;
     }
 
-    if (formData.rut && !validarRutChileno(formData.rut)) {
+    if (!formData.apellidos.trim() || formData.apellidos.trim().length > 100) {
+      setError('Los apellidos son obligatorios (máximo 100 caracteres).');
+      return;
+    }
+
+    if (!formData.correo.trim() || formData.correo.trim().length > 100) {
+      setError('El correo electrónico es obligatorio (máximo 100 caracteres).');
+      return;
+    }
+
+    if (!formData.rut.trim() || !validarRutChileno(formData.rut)) {
       setError('El RUT ingresado no es válido (verificación Módulo 11).');
       return;
     }
 
-    if (formData.clave.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres.');
+    if (!formData.direccion.trim() || formData.direccion.trim().length > 300) {
+      setError('La dirección es obligatoria (máximo 300 caracteres).');
+      return;
+    }
+
+    if (formData.clave.length < 4 || formData.clave.length > 10) {
+      setError('La contraseña debe tener entre 4 y 10 caracteres.');
       return;
     }
 
@@ -279,7 +294,9 @@ export default function Register() {
                       type="password"
                       name="clave"
                       className="form-control"
-                      placeholder="Mínimo 6 caracteres"
+                      placeholder="Entre 4 y 10 caracteres"
+                      minLength={4}
+                      maxLength={10}
                       value={formData.clave}
                       onChange={handleChange}
                       required

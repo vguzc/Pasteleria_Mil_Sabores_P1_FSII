@@ -16,9 +16,10 @@ export default function AdminLayout() {
     return <Navigate to="/mi-cuenta" replace />;
   }
 
-  // La sección de usuarios es exclusiva para administradores
-  if (location.pathname.startsWith('/admin/usuarios') && !isAdmin) {
-    return <Navigate to="/admin" replace />;
+  // Restricción estricta de rol Vendedor: solo acceso a Productos y Órdenes
+  const vendorAllowedPaths = ['/admin/productos', '/admin/ordenes'];
+  if (!isAdmin && !vendorAllowedPaths.some((p) => location.pathname.startsWith(p))) {
+    return <Navigate to="/admin/productos" replace />;
   }
 
   return (

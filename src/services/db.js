@@ -525,7 +525,12 @@ export const productService = {
 
   getCritical() {
     const list = this.getAll();
-    return list.filter(p => Number(p.stock) <= 6);
+    return list.filter(p => {
+      const threshold = p.stockCritico !== undefined && p.stockCritico !== null && p.stockCritico !== ''
+        ? Number(p.stockCritico)
+        : 6;
+      return Number(p.stock) <= threshold;
+    });
   },
 
   create(productData) {
@@ -535,6 +540,9 @@ export const productService = {
       id: productData.id || `PROD-${Date.now().toString().slice(-5)}`,
       precio: Number(productData.precio) || 0,
       stock: Number(productData.stock) || 0,
+      stockCritico: productData.stockCritico !== undefined && productData.stockCritico !== '' && productData.stockCritico !== null
+        ? Number(productData.stockCritico)
+        : 6,
       destacado: Boolean(productData.destacado),
       enOferta: Boolean(productData.enOferta),
       imagen: (productData.imagen || 'img/torta-mil-sabores.png').replace(/^\/+/, '')
@@ -553,7 +561,10 @@ export const productService = {
       ...list[index],
       ...updatedFields,
       precio: updatedFields.precio !== undefined ? Number(updatedFields.precio) : list[index].precio,
-      stock: updatedFields.stock !== undefined ? Number(updatedFields.stock) : list[index].stock
+      stock: updatedFields.stock !== undefined ? Number(updatedFields.stock) : list[index].stock,
+      stockCritico: updatedFields.stockCritico !== undefined && updatedFields.stockCritico !== '' && updatedFields.stockCritico !== null
+        ? Number(updatedFields.stockCritico)
+        : (list[index].stockCritico ?? 6)
     };
     writeStorage(STORAGE_KEYS.PRODUCTS, list);
     return list[index];

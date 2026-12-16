@@ -50,6 +50,13 @@ export default function Navbar() {
             Catálogo
           </NavLink>
           <NavLink
+            to="/categorias"
+            className={({ isActive }) => (isActive ? 'activo' : '')}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Categorías
+          </NavLink>
+          <NavLink
             to="/ofertas"
             className={({ isActive }) => (isActive ? 'activo' : '')}
             onClick={() => setMobileMenuOpen(false)}
@@ -126,12 +133,12 @@ export default function Navbar() {
                 </Link>
                 {(isAdmin || isVendedor) && (
                   <Link
-                    to="/admin"
+                    to={isAdmin ? '/admin' : '/admin/productos'}
                     className="dropdown-item px-2 py-1 small rounded text-decoration-none fw-bold"
                     style={{ color: 'var(--color-espresso)' }}
                     onClick={() => setDropdownOpen(false)}
                   >
-                    <i className="bi bi-speedometer2 me-2"></i>Panel Administrativo
+                    <i className="bi bi-speedometer2 me-2"></i>{isAdmin ? 'Panel Administrativo' : 'Panel de Vendedor'}
                   </Link>
                 )}
                 <hr className="my-1" />

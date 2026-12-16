@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { orderService } from '../../services/db';
+import { useAuth } from '../../context/AuthContext';
 import ReceiptModal from '../../components/admin/ReceiptModal';
 
 export default function AdminOrders() {
+  const { isAdmin } = useAuth();
   const [orders, setOrders] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('todos');
@@ -254,17 +256,29 @@ export default function AdminOrders() {
                         {formatPrice(ord.total)}
                       </td>
                       <td className="text-center">
-                        <select
-                          className="form-select form-select-sm py-0 fw-semibold"
-                          value={ord.estado}
-                          onChange={(e) => handleStatusChange(ord.id, e.target.value)}
-                          style={{ width: '140px', margin: '0 auto', borderColor: 'var(--color-borde)', color: 'var(--color-espresso)' }}
-                        >
-                          <option value="Pagada">Pagada</option>
-                          <option value="En preparación">En preparación</option>
-                          <option value="En despacho">En despacho</option>
-                          <option value="Entregada">Entregada</option>
-                        </select>
+                        {isAdmin ? (
+                          <select
+                            className="form-select form-select-sm py-0 fw-semibold"
+                            value={ord.estado}
+                            onChange={(e) => handleStatusChange(ord.id, e.target.value)}
+                            style={{ width: '140px', margin: '0 auto', borderColor: 'var(--color-borde)', color: 'var(--color-espresso)' }}
+                          >
+                            <option value="Pagada">Pagada</option>
+                            <option value="En preparación">En preparación</option>
+                            <option value="En despacho">En despacho</option>
+                            <option value="Entregada">Entregada</option>
+                          </select>
+                        ) : (
+                          <span
+                            className="badge"
+                            style={{
+                              backgroundColor: ord.estado === 'Entregada' ? '#2D6A4F' : 'var(--color-caramelo)',
+                              color: '#FFFFFF'
+                            }}
+                          >
+                            {ord.estado}
+                          </span>
+                        )}
                       </td>
                       <td className="text-center">
                         <button

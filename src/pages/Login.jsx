@@ -18,10 +18,22 @@ export default function Login() {
     e.preventDefault();
     setError('');
 
-    const res = login(correo, clave);
+    const correoLimpio = correo.trim();
+    if (!correoLimpio || correoLimpio.length > 100) {
+      setError('Ingresa un correo electrónico válido (máximo 100 caracteres).');
+      return;
+    }
+    if (!clave || clave.length < 4 || clave.length > 10) {
+      setError('La contraseña debe tener entre 4 y 10 caracteres.');
+      return;
+    }
+
+    const res = login(correoLimpio, clave);
     if (res.success) {
-      if (res.user.rol === 'administrador' || res.user.rol === 'vendedor') {
+      if (res.user.rol === 'administrador') {
         navigate('/admin');
+      } else if (res.user.rol === 'vendedor') {
+        navigate('/admin/productos');
       } else {
         navigate(from === '/' ? '/mi-cuenta' : from);
       }

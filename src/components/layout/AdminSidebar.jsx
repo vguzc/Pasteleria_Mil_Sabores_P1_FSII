@@ -95,14 +95,16 @@ export default function AdminSidebar() {
         </span>
       </div>
 
-      {/* 3. Navegación Principal */}
+      {/* 3. Navegación Principal (Vendedor: solo Productos y Órdenes según pauta) */}
       <ul className="nav nav-pills flex-column mb-auto gap-1">
-        <li className="nav-item">
-          <NavLink to="/admin" end style={({ isActive }) => getActiveStyle(isActive)} className="px-3 py-2 rounded text-decoration-none d-flex align-items-center gap-2">
-            <i className="bi bi-speedometer2"></i>
-            <span>Dashboard</span>
-          </NavLink>
-        </li>
+        {isAdmin && (
+          <li className="nav-item">
+            <NavLink to="/admin" end style={({ isActive }) => getActiveStyle(isActive)} className="px-3 py-2 rounded text-decoration-none d-flex align-items-center gap-2">
+              <i className="bi bi-speedometer2"></i>
+              <span>Dashboard</span>
+            </NavLink>
+          </li>
+        )}
         <li>
           <NavLink
             to="/admin/ordenes"
@@ -140,32 +142,34 @@ export default function AdminSidebar() {
             <span>Productos & Stock</span>
           </NavLink>
         </li>
-        <li>
-          <NavLink to="/admin/categorias" style={({ isActive }) => getActiveStyle(isActive)} className="px-3 py-2 rounded text-decoration-none d-flex align-items-center gap-2">
-            <i className="bi bi-tags"></i>
-            <span>Categorías</span>
-          </NavLink>
-        </li>
         {isAdmin && (
-          <li>
-            <NavLink to="/admin/usuarios" style={({ isActive }) => getActiveStyle(isActive)} className="px-3 py-2 rounded text-decoration-none d-flex align-items-center gap-2">
-              <i className="bi bi-people"></i>
-              <span>Usuarios</span>
-            </NavLink>
-          </li>
+          <>
+            <li>
+              <NavLink to="/admin/categorias" style={({ isActive }) => getActiveStyle(isActive)} className="px-3 py-2 rounded text-decoration-none d-flex align-items-center gap-2">
+                <i className="bi bi-tags"></i>
+                <span>Categorías</span>
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/admin/usuarios" style={({ isActive }) => getActiveStyle(isActive)} className="px-3 py-2 rounded text-decoration-none d-flex align-items-center gap-2">
+                <i className="bi bi-people"></i>
+                <span>Usuarios</span>
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/admin/reportes" style={({ isActive }) => getActiveStyle(isActive)} className="px-3 py-2 rounded text-decoration-none d-flex align-items-center gap-2">
+                <i className="bi bi-bar-chart-line"></i>
+                <span>Reportes & Ventas</span>
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/admin/perfil" style={({ isActive }) => getActiveStyle(isActive)} className="px-3 py-2 rounded text-decoration-none d-flex align-items-center gap-2">
+                <i className="bi bi-person-gear"></i>
+                <span>Mi Perfil Admin</span>
+              </NavLink>
+            </li>
+          </>
         )}
-        <li>
-          <NavLink to="/admin/reportes" style={({ isActive }) => getActiveStyle(isActive)} className="px-3 py-2 rounded text-decoration-none d-flex align-items-center gap-2">
-            <i className="bi bi-bar-chart-line"></i>
-            <span>Reportes & Ventas</span>
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/admin/perfil" style={({ isActive }) => getActiveStyle(isActive)} className="px-3 py-2 rounded text-decoration-none d-flex align-items-center gap-2">
-            <i className="bi bi-person-gear"></i>
-            <span>Mi Perfil Admin</span>
-          </NavLink>
-        </li>
       </ul>
 
       <hr style={{ borderColor: 'rgba(255, 255, 255, 0.12)', margin: '1rem 0' }} />

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import StoreLayout from './layouts/StoreLayout';
 import AdminLayout from './layouts/AdminLayout';
 
@@ -12,12 +12,6 @@ function ScrollToTop() {
   }, [pathname]);
 
   return null;
-}
-
-// Redirección elegante: Categorías unificadas dentro del Catálogo
-function CategoryRedirect() {
-  const { categoryName } = useParams();
-  return <Navigate to={`/productos?categoria=${encodeURIComponent(categoryName || '')}`} replace />;
 }
 
 // Store Pages
@@ -57,9 +51,9 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="productos" element={<Products />} />
         <Route path="producto/:id" element={<ProductDetail />} />
-        {/* Unificación de Categorías dentro del Catálogo */}
-        <Route path="categorias" element={<Navigate to="/productos" replace />} />
-        <Route path="categoria/:categoryName" element={<CategoryRedirect />} />
+        {/* Vista de Categorías (Figura 4 de pauta Ev. 2) */}
+        <Route path="categorias" element={<Categories />} />
+        <Route path="categoria/:categoryName" element={<Categories />} />
         <Route path="ofertas" element={<Offers />} />
         <Route path="carrito" element={<Cart />} />
         <Route path="checkout" element={<Checkout />} />

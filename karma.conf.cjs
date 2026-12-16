@@ -34,6 +34,12 @@ module.exports = function (config) {
         rules: [
           {
             test: /\.(js|jsx)$/,
+            include: path.resolve(__dirname, 'src'),
+            enforce: 'post',
+            use: [path.resolve(__dirname, 'test/istanbul-loader.cjs')]
+          },
+          {
+            test: /\.(js|jsx)$/,
             exclude: /node_modules/,
             use: {
               loader: 'babel-loader',
@@ -58,7 +64,15 @@ module.exports = function (config) {
         }
       }
     },
-    reporters: ['progress'],
+    reporters: ['progress', 'coverage'],
+    coverageReporter: {
+      dir: path.join(__dirname, 'coverage'),
+      subdir: '.',
+      reporters: [
+        { type: 'html' },
+        { type: 'text-summary' }
+      ]
+    },
     port: 9876,
     colors: true,
     logLevel: config.LOG_INFO,

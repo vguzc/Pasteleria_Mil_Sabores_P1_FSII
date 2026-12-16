@@ -1,36 +1,30 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import Login from '../src/pages/Login';
 
-// Formulario de prueba con estado local controlado
-function SearchForm() {
-  const [query, setQuery] = useState('');
+describe('5. Pruebas de Estado (state): Gestión de Estado en Formulario Real (Login)', () => {
+  it('actualiza correctamente el estado de correo y contraseña cuando el usuario escribe o usa acceso rápido', () => {
+    render(
+      <MemoryRouter>
+        <Login />
+      </MemoryRouter>
+    );
 
-  return (
-    <div>
-      <input
-        type="text"
-        placeholder="Buscar productos"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        data-testid="search-input"
-      />
-      <p data-testid="search-output">Buscando: {query}</p>
-    </div>
-  );
-}
+    const emailInput = screen.getByPlaceholderText('ejemplo@correo.cl');
+    const passInput = screen.getByPlaceholderText('••••••••');
 
-describe('5. Pruebas de Estado (state): Gestión de Estado en Formulario', () => {
-  it('verifica que el estado del componente cambie correctamente cuando el usuario introduce texto', () => {
-    render(<SearchForm />);
+    fireEvent.change(emailInput, { target: { value: 'admin@duoc.cl' } });
+    fireEvent.change(passInput, { target: { value: 'admin123' } });
 
-    const input = screen.getByTestId('search-input');
-    const output = screen.getByTestId('search-output');
+    expect(emailInput.value).toBe('admin@duoc.cl');
+    expect(passInput.value).toBe('admin123');
 
-    expect(output.textContent).toBe('Buscando: ');
+    // Probar botón de acceso rápido demo para cliente
+    const demoBtn = screen.getByText(/prueba1@gmail.com/i).closest('button');
+    fireEvent.click(demoBtn);
 
-    fireEvent.change(input, { target: { value: 'Torta de Lúcuma' } });
-
-    expect(input.value).toBe('Torta de Lúcuma');
-    expect(output.textContent).toBe('Buscando: Torta de Lúcuma');
+    expect(emailInput.value).toBe('prueba1@gmail.com');
+    expect(passInput.value).toBe('clave123');
   });
 });

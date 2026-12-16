@@ -64,11 +64,13 @@ export default function ProductCard({ product, onAddToCart }) {
     return rounded > 90 ? rounded - 10 : rounded;
   }, [product.precio, porcion, portionConfig]);
 
-  const formattedPrice = new Intl.NumberFormat('es-CL', {
-    style: 'currency',
-    currency: 'CLP',
-    maximumFractionDigits: 0
-  }).format(currentPrice);
+  const formattedPrice = Number(currentPrice) === 0
+    ? 'FREE'
+    : new Intl.NumberFormat('es-CL', {
+        style: 'currency',
+        currency: 'CLP',
+        maximumFractionDigits: 0
+      }).format(currentPrice);
 
   const handleAdd = (e) => {
     if (e) e.stopPropagation();

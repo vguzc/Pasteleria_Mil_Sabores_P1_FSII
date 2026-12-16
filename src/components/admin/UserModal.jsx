@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { REGIONES_Y_COMUNAS } from '../../services/chileData';
+import { REGIONES_Y_COMUNAS, validarRutChileno } from '../../services/chileData';
 
 export default function UserModal({ user, onSave, onClose }) {
   const [formData, setFormData] = useState({
@@ -16,6 +16,7 @@ export default function UserModal({ user, onSave, onClose }) {
     comuna: 'Santiago'
   });
   const [error, setError] = useState('');
+  const [rutValido, setRutValido] = useState(null);
 
   useEffect(() => {
     if (user) {
@@ -32,6 +33,7 @@ export default function UserModal({ user, onSave, onClose }) {
         region: user.region || 'Región Metropolitana de Santiago',
         comuna: user.comuna || 'Santiago'
       });
+      setRutValido(user.rut ? validarRutChileno(user.rut) : null);
     }
   }, [user]);
 
@@ -46,6 +48,9 @@ export default function UserModal({ user, onSave, onClose }) {
         region: value,
         comuna: reg?.comunas[0] || ''
       }));
+    } else if (name === 'rut') {
+      setFormData(prev => ({ ...prev, rut: value }));
+      setRutValido(value.trim().length >= 7 ? validarRutChileno(value) : null);
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
@@ -53,15 +58,41 @@ export default function UserModal({ user, onSave, onClose }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!formData.nombre.trim() || !formData.correo.trim()) {
-      setError('El nombre y correo son obligatorios.');
+    setError('');
+
+    if (!formData.nombre.trim() || formData.nombre.trim().length > 50) {
+      setError('El nombre es obligatorio (máximo 50 caracteres).');
       return;
     }
-    if (!formData.clave || formData.clave.length < 4) {
-      setError('La contraseña debe tener al menos 4 caracteres.');
+    if (!formData.apellidos.trim() || formData.apellidos.trim().length > 100) {
+      setError('Los apellidos son obligatorios (máximo 100 caracteres).');
       return;
     }
-    onSave(formData);
+    if (!formData.correo.trim() || formData.correo.trim().length > 100) {
+      setError('El correo es obligatorio (máximo 100 caracteres).');
+      return;
+    }
+    if (!formData.clave || formData.clave.length < 4 || formData.clave.length > 10) {
+      setError('La contraseña debe tener entre 4 y 10 caracteres.');
+      return;
+    }
+    if (!formData.rut.trim() || !validarRutChileno(formData.rut)) {
+      setError('El RUN/RUT es obligatorio y debe ser válido (verificación Módulo 11).');
+      return;
+    }
+    if (!formData.direccion.trim() || formData.direccion.trim().length > 300) {
+      setError('La dirección es obligatoria (máximo 300 caracteres).');
+      return;
+    }
+
+    onSave({
+      ...formData,
+      nombre: formData.nombre.trim(),
+      apellidos: formData.apellidos.trim(),
+      correo: formData.correo.trim().toLowerCase(),
+      rut: formData.rut.trim(),
+      direccion: formData.direccion.trim()
+    });
   };
 
   return (
@@ -147,20 +178,24 @@ export default function UserModal({ user, onSave, onClose }) {
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label small fw-bold" style={{ color: 'var(--color-espresso)' }}>RUT Chileno</label>
+                  <label className="form-label small fw-bold" style={{ color: 'var(--color-espresso)' }}>RUT / RUN Chileno *</label>
                   <input
                     type="text"
                     name="rut"
-                    className="form-control"
-                    placeholder="12.345.678-9"
+                    className={`form-control ${rutValido === true ? 'is-valid' : rutValido === false ? 'is-invalid' : ''}`}
+                    placeholder="19011022K o 12.345.678-9"
                     value={formData.rut}
                     onChange={handleChange}
+                    required
                     style={{ borderColor: 'var(--color-borde)' }}
                   />
+                  {rutValido === false && (
+                    <small className="text-danger">RUN/RUT no válido (verifica dígito verificador).</small>
+                  )}
                 </div>
 
                 <div className="col-md-6">
-                  <label className="form-label small fw-bold" style={{ color: 'var(--color-espresso)' }}>Fecha de Nacimiento</label>
+                  <label className="form-label small fw-bold" style={{ color: 'var(--color-espresso)' }}>Fecha de Nacimiento (Opcional)</label>
                   <input
                     type="date"
                     name="fechaNacimiento"
@@ -172,13 +207,15 @@ export default function UserModal({ user, onSave, onClose }) {
                 </div>
 
                 <div className="col-md-8">
-                  <label className="form-label small fw-bold" style={{ color: 'var(--color-espresso)' }}>Dirección / Calle</label>
+                  <label className="form-label small fw-bold" style={{ color: 'var(--color-espresso)' }}>Dirección / Calle *</label>
                   <input
                     type="text"
                     name="direccion"
                     className="form-control"
+                    maxLength={300}
                     value={formData.direccion}
                     onChange={handleChange}
+                    required
                     style={{ borderColor: 'var(--color-borde)' }}
                   />
                 </div>

@@ -1,40 +1,32 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import Categories from '../src/pages/Categories';
+import { categoryService, productService } from '../src/services/db';
 
-// Componente de lista para pruebas
-function ProductList({ items }) {
-  if (!items || items.length === 0) {
-    return <p>No hay elementos disponibles</p>;
-  }
-  return (
-    <ul data-testid="product-list">
-      {items.map((item) => (
-        <li key={item.id} data-testid="product-item">
-          <span className="item-name">{item.nombre}</span> - <span className="item-price">${item.precio}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-describe('1. Pruebas de Renderizado: Renderizado Correcto de Listas', () => {
-  it('debe renderizar exactamente todos los elementos de un conjunto de datos proporcionado', () => {
+describe('1. Pruebas de Renderizado: Renderizado Correcto de Listas (Categories)', () => {
+  it('renderiza todas las categorías y productos reales proporcionados por los servicios', () => {
+    const mockCategories = [
+      { id: 'cat-1', nombre: 'Tortas Cuadradas', descripcion: 'Clásicas familiares', imagen: 'img/torta-mil-sabores.png' },
+      { id: 'cat-2', nombre: 'Postres Individuales', descripcion: 'Porciones del día', imagen: 'img/pie-de-limon.png' }
+    ];
     const mockProducts = [
-      { id: 'TC001', nombre: 'Torta Tres Leches Cuadrada', precio: 24990 },
-      { id: 'TC002', nombre: 'Torta Cuadrada Mil Sabores', precio: 28990 },
-      { id: 'TC003', nombre: 'Torta Amor Manjar Lúcuma', precio: 26990 }
+      { id: 'TC001', nombre: 'Torta Tres Leches Cuadrada', categoria: 'Tortas Cuadradas', precio: 24990, stock: 10 },
+      { id: 'TC002', nombre: 'Torta Cuadrada Mil Sabores', categoria: 'Tortas Cuadradas', precio: 28990, stock: 8 }
     ];
 
-    render(<ProductList items={mockProducts} />);
+    spyOn(categoryService, 'getAll').and.returnValue(mockCategories);
+    spyOn(productService, 'getByCategory').and.returnValue(mockProducts);
 
-    const listElement = screen.getByTestId('product-list');
-    expect(listElement).toBeDefined();
+    render(
+      <MemoryRouter>
+        <Categories />
+      </MemoryRouter>
+    );
 
-    const renderedItems = screen.getAllByTestId('product-item');
-    expect(renderedItems.length).toBe(3);
-
+    expect(screen.getAllByText('Tortas Cuadradas').length).toBeGreaterThan(0);
+    expect(screen.getByText('Postres Individuales')).toBeDefined();
     expect(screen.getByText('Torta Tres Leches Cuadrada')).toBeDefined();
     expect(screen.getByText('Torta Cuadrada Mil Sabores')).toBeDefined();
-    expect(screen.getByText('Torta Amor Manjar Lúcuma')).toBeDefined();
   });
 });

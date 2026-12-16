@@ -1,30 +1,26 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import Contact from '../src/pages/Contact';
 
-function SimpleContactForm({ onSubmit }) {
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSubmit({ email: e.target.elements.email.value });
-  };
+describe('8. Pruebas de Eventos: Envío y Validación del Formulario Real de Contacto', () => {
+  it('valida los campos y muestra confirmación exitosa al enviar el formulario de contacto', () => {
+    render(<Contact />);
 
-  return (
-    <form onSubmit={handleSubmit} data-testid="contact-form">
-      <input name="email" defaultValue="cliente@duoc.cl" />
-      <button type="submit">Enviar Mensaje</button>
-    </form>
-  );
-}
+    const nombreInput = screen.getByPlaceholderText('¿Cómo te llamas?');
+    const correoInput = screen.getByPlaceholderText('tu@correo.cl');
+    const telefonoInput = screen.getByPlaceholderText('+56 9 8765 4321');
+    const mensajeInput = screen.getByPlaceholderText('Cuéntanos qué necesitas...');
 
-describe('8. Pruebas de Eventos: Simulación de Evento Submit de Formulario', () => {
-  it('dispara el manejador onSubmit y previene la recarga predeterminada del navegador', () => {
-    const handleSubmit = jasmine.createSpy('handleSubmit');
+    fireEvent.change(nombreInput, { target: { value: 'Vicente Guzmán' } });
+    fireEvent.change(correoInput, { target: { value: 'vicente@duoc.cl' } });
+    fireEvent.change(telefonoInput, { target: { value: '+56 9 8765 4321' } });
+    fireEvent.change(mensajeInput, { target: { value: 'Consulta por torta de 20 personas para el sábado.' } });
 
-    render(<SimpleContactForm onSubmit={handleSubmit} />);
+    const submitButton = screen.getByRole('button', { name: /Enviar mensaje/i });
+    fireEvent.click(submitButton);
 
-    const form = screen.getByTestId('contact-form');
-    fireEvent.submit(form);
-
-    expect(handleSubmit).toHaveBeenCalledTimes(1);
-    expect(handleSubmit).toHaveBeenCalledWith({ email: 'cliente@duoc.cl' });
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('Tu mensaje ha sido enviado con éxito');
+    expect(nombreInput.value).toBe('');
   });
 });

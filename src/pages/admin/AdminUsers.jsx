@@ -29,11 +29,15 @@ export default function AdminUsers() {
     setModalOpen(true);
   };
 
-  const handleDelete = (id, nombre) => {
-    if (window.confirm(`¿Estás seguro de que deseas eliminar al usuario "${nombre}"?`)) {
-      userService.delete(id);
+  const handleDelete = (user) => {
+    if (user.rol === 'administrador') {
+      showFeedback('Las cuentas con rol administrador no pueden eliminarse.');
+      return;
+    }
+    if (window.confirm(`¿Estás seguro de que deseas eliminar al usuario "${user.nombre}"?`)) {
+      userService.delete(user.id);
       loadData();
-      showFeedback(`Usuario "${nombre}" eliminado.`);
+      showFeedback(`Usuario "${user.nombre}" eliminado.`);
     }
   };
 
@@ -151,8 +155,9 @@ export default function AdminUsers() {
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-danger"
-                            title="Eliminar Usuario"
-                            onClick={() => handleDelete(u.id, u.nombre)}
+                            title={u.rol === 'administrador' ? 'No se puede eliminar un administrador' : 'Eliminar Usuario'}
+                            disabled={u.rol === 'administrador'}
+                            onClick={() => handleDelete(u)}
                           >
                             <i className="bi bi-trash"></i>
                           </button>

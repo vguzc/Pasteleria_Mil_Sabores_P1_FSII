@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { productService, categoryService } from '../../services/db';
+import { useAuth } from '../../context/AuthContext';
 import ProductModal from '../../components/admin/ProductModal';
 
 export default function AdminProducts() {
+  const { isAdmin } = useAuth();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [filterView, setFilterView] = useState('todos'); // 'todos' | 'criticos' | 'ofertas'
   const [searchTerm, setSearchTerm] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [detailProduct, setDetailProduct] = useState(null);
   const [feedback, setFeedback] = useState('');
 
   const loadData = () => {
@@ -55,9 +58,16 @@ export default function AdminProducts() {
     setTimeout(() => setFeedback(''), 3000);
   };
 
+  const isProductCritical = (p) => {
+    const threshold = p.stockCritico !== undefined && p.stockCritico !== null && p.stockCritico !== ''
+      ? Number(p.stockCritico)
+      : 6;
+    return Number(p.stock) <= threshold;
+  };
+
   // Filtrado
   const displayedProducts = products.filter((p) => {
-    if (filterView === 'criticos' && Number(p.stock) > 6) return false;
+    if (filterView === 'criticos' && !isProductCritical(p)) return false;
     if (filterView === 'ofertas' && !p.enOferta) return false;
 
     const q = searchTerm.toLowerCase();
@@ -68,8 +78,11 @@ export default function AdminProducts() {
     );
   });
 
-  const criticalCount = products.filter(p => Number(p.stock) <= 6).length;
-  const formatPrice = (val) => new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(val);
+  const criticalCount = products.filter(isProductCritical).length;
+  const formatPrice = (val) => {
+    if (Number(val) === 0) return 'FREE';
+    return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(val);
+  };
 
   return (
     <div>
@@ -80,19 +93,25 @@ export default function AdminProducts() {
             Inventario Pastelero
           </span>
           <h1 className="seccion-baker-titulo" style={{ fontSize: '2rem', textAlign: 'left', margin: 0 }}>
-            Mantenedor de Productos
+            {isAdmin ? 'Mantenedor de Productos' : 'Listado de Productos'}
           </h1>
-          <p className="text-muted small mb-0 mt-1">Gestión de recetas, stock crítico y precios con persistencia local</p>
+          <p className="text-muted small mb-0 mt-1">
+            {isAdmin
+              ? 'Gestión de recetas, stock crítico y precios con persistencia local'
+              : 'Consulta de catálogo, precios y disponibilidad en inventario (solo lectura)'}
+          </p>
         </div>
-        <div>
-          <button
-            className="boton boton-primario btn-baker"
-            onClick={handleOpenNew}
-            style={{ fontSize: '0.85rem' }}
-          >
-            <i className="bi bi-plus-circle me-2"></i>Nuevo Producto
-          </button>
-        </div>
+        {isAdmin && (
+          <div>
+            <button
+              className="boton boton-primario btn-baker"
+              onClick={handleOpenNew}
+              style={{ fontSize: '0.85rem' }}
+            >
+              <i className="bi bi-plus-circle me-2"></i>Nuevo Producto
+            </button>
+          </div>
+        )}
       </div>
 
       {feedback && (
@@ -199,7 +218,7 @@ export default function AdminProducts() {
                   </tr>
                 ) : (
                   displayedProducts.map((p) => {
-                    const isCritical = Number(p.stock) <= 6;
+                    const isCritical = isProductCritical(p);
                     return (
                       <tr key={p.id}>
                         <td>
@@ -225,7 +244,10 @@ export default function AdminProducts() {
                             <span className="badge me-1" style={{ backgroundColor: 'var(--color-caramelo)', color: '#FFFFFF' }}>Destacado</span>
                           )}
                           {p.enOferta && (
-                            <span className="badge" style={{ backgroundColor: '#B54234', color: '#FFFFFF' }}>Oferta</span>
+                            <span className="badge me-1" style={{ backgroundColor: '#B54234', color: '#FFFFFF' }}>Oferta</span>
+                          )}
+                          {isCritical && (
+                            <span className="badge bg-danger text-white">Stock Crítico</span>
                           )}
                         </td>
                         <td>
@@ -233,7 +255,7 @@ export default function AdminProducts() {
                             {p.categoria}
                           </span>
                         </td>
-                        <td className="text-end fw-bold" style={{ color: 'var(--color-espresso)' }}>
+                        <td className="text-end fw-bold" style={{ color: Number(p.precio) === 0 ? '#2D6A4F' : 'var(--color-espresso)' }}>
                           {formatPrice(p.precio)}
                         </td>
                         <td className="text-center">
@@ -259,19 +281,31 @@ export default function AdminProducts() {
                             <button
                               type="button"
                               className="btn btn-sm btn-outline-secondary"
-                              title="Editar Producto"
-                              onClick={() => handleOpenEdit(p)}
+                              title="Ver Detalle del Producto"
+                              onClick={() => setDetailProduct(p)}
                             >
-                              <i className="bi bi-pencil"></i>
+                              <i className="bi bi-eye"></i>
                             </button>
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-danger"
-                              title="Eliminar Producto"
-                              onClick={() => handleDelete(p.id, p.nombre)}
-                            >
-                              <i className="bi bi-trash"></i>
-                            </button>
+                            {isAdmin && (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline-secondary"
+                                  title="Editar Producto"
+                                  onClick={() => handleOpenEdit(p)}
+                                >
+                                  <i className="bi bi-pencil"></i>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline-danger"
+                                  title="Eliminar Producto"
+                                  onClick={() => handleDelete(p.id, p.nombre)}
+                                >
+                                  <i className="bi bi-trash"></i>
+                                </button>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -284,8 +318,73 @@ export default function AdminProducts() {
         </div>
       </div>
 
-      {/* Modal CRUD Producto */}
-      {modalOpen && (
+      {/* Modal Detalle de Producto (Disponible para Administrador y Vendedor) */}
+      {detailProduct && (
+        <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(32, 22, 16, 0.65)', backdropFilter: 'blur(4px)' }}>
+          <div className="modal-dialog modal-lg modal-dialog-centered">
+            <div className="modal-content shadow-lg border-0" style={{ borderRadius: '8px', overflow: 'hidden' }}>
+              <div className="modal-header text-white" style={{ backgroundColor: '#201610', borderBottom: '1px solid var(--color-borde)' }}>
+                <h5 className="modal-title" style={{ fontFamily: 'var(--fuente-titulos)' }}>
+                  <i className="bi bi-box-seam me-2" style={{ color: 'var(--color-caramelo)' }}></i>
+                  Detalle del Producto · {detailProduct.id}
+                </h5>
+                <button type="button" className="btn-close btn-close-white" onClick={() => setDetailProduct(null)} aria-label="Cerrar"></button>
+              </div>
+              <div className="modal-body p-4" style={{ backgroundColor: '#FAF7F2' }}>
+                <div className="row g-4 align-items-center">
+                  <div className="col-md-5 text-center">
+                    <img
+                      src={detailProduct.imagen || 'img/torta-mil-sabores.png'}
+                      alt={detailProduct.nombre}
+                      className="img-fluid rounded-3 p-2"
+                      style={{ maxHeight: '240px', backgroundColor: '#FFFFFF', border: '1px solid var(--color-borde)', objectFit: 'contain' }}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'img/torta-mil-sabores.png';
+                      }}
+                    />
+                  </div>
+                  <div className="col-md-7">
+                    <span className="badge mb-2" style={{ backgroundColor: '#FAF4EC', color: 'var(--color-espresso)', border: '1px solid var(--color-borde)' }}>
+                      {detailProduct.categoria}
+                    </span>
+                    <h4 className="fw-bold mb-2" style={{ fontFamily: 'var(--fuente-titulos)', color: 'var(--color-espresso)' }}>
+                      {detailProduct.nombre}
+                    </h4>
+                    <p className="small text-muted mb-3">
+                      {detailProduct.descripcion || 'Sin descripción registrada.'}
+                    </p>
+                    <div className="row g-2 small">
+                      <div className="col-6">
+                        <div className="p-2 rounded bg-white border">
+                          <span className="text-muted d-block">Precio</span>
+                          <strong style={{ color: 'var(--color-caramelo)', fontSize: '1.05rem' }}>{formatPrice(detailProduct.precio)}</strong>
+                        </div>
+                      </div>
+                      <div className="col-6">
+                        <div className="p-2 rounded bg-white border">
+                          <span className="text-muted d-block">Stock / Umbral Crítico</span>
+                          <strong style={{ color: isProductCritical(detailProduct) ? '#B54234' : '#2D6A4F' }}>
+                            {detailProduct.stock} un. (crítico ≤ {detailProduct.stockCritico ?? 6})
+                          </strong>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="modal-footer" style={{ backgroundColor: '#FFFFFF', borderTop: '1px solid var(--color-borde)' }}>
+                <button type="button" className="boton boton-secundario btn-baker" onClick={() => setDetailProduct(null)}>
+                  Cerrar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal CRUD Producto (Solo Administrador) */}
+      {isAdmin && modalOpen && (
         <ProductModal
           product={editingProduct}
           categories={categories}

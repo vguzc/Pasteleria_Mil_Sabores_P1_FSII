@@ -250,6 +250,75 @@ export default function About() {
           </div>
         </div>
 
+        {/* Equipo Desarrollador (DSY1104 - Desarrollo Fullstack II) */}
+        <div className="mb-5 pt-4 border-top" style={{ borderColor: 'var(--color-borde)' }}>
+          <div className="text-center mb-4">
+            <span className="seccion-baker-eyebrow">Desarrollo Fullstack II · Duoc UC</span>
+            <h3 style={{ fontFamily: 'var(--fuente-titulos)', color: 'var(--color-espresso)', fontSize: '1.85rem' }}>
+              Equipo Desarrollador
+            </h3>
+            <div className="adorno-baker" />
+            <p className="seccion-baker-desc" style={{ maxWidth: '640px', margin: '0 auto' }}>
+              Plataforma web desarrollada con React 18, Bootstrap 5, Spring Boot y AWS por nuestro equipo de Ingeniería en Informática.
+            </p>
+          </div>
+
+          <div className="row g-4 justify-content-center">
+            {[
+              {
+                nombre: 'Vicente Guzmán',
+                rol: 'Arquitectura Cloud AWS, Seguridad JWT & Integración Fullstack',
+                iniciales: 'VG',
+                detalle: 'Diseño de arquitectura en AWS Academy, autenticación Spring Security + JWT, integración REST y experiencia de marca.'
+              },
+              {
+                nombre: 'Guillermo Manríquez',
+                rol: 'Backend CRUD, Validaciones & Frontend React',
+                iniciales: 'GM',
+                detalle: 'Mantenedores de catálogo, categorías y usuarios, reglas de validación de formularios y documentación Swagger.'
+              },
+              {
+                nombre: 'Daniel Parada',
+                rol: 'Lógica Comercial, Testing Automatizado & Documentación',
+                iniciales: 'DP',
+                detalle: 'Módulo de órdenes y boletas, reglas de cupones y stock, pruebas unitarias con Jasmine/Karma y documentación ERS.'
+              }
+            ].map((dev) => (
+              <div key={dev.nombre} className="col-12 col-md-4">
+                <div
+                  className="card h-100 border-0 p-4 text-center shadow-sm"
+                  style={{ backgroundColor: '#FFFFFF', border: '1px solid var(--color-borde)', borderRadius: '10px' }}
+                >
+                  <div
+                    className="mx-auto mb-3 d-flex align-items-center justify-content-center fw-bold"
+                    style={{
+                      width: '64px',
+                      height: '64px',
+                      borderRadius: '50%',
+                      backgroundColor: 'var(--color-espresso)',
+                      color: '#FFFFFF',
+                      fontFamily: 'var(--fuente-titulos)',
+                      fontSize: '1.25rem',
+                      border: '2px solid var(--color-caramelo)'
+                    }}
+                  >
+                    {dev.iniciales}
+                  </div>
+                  <h4 className="fw-bold mb-1" style={{ fontFamily: 'var(--fuente-titulos)', color: 'var(--color-espresso)', fontSize: '1.2rem' }}>
+                    {dev.nombre}
+                  </h4>
+                  <p className="small fw-semibold mb-2" style={{ color: 'var(--color-caramelo)' }}>
+                    {dev.rol}
+                  </p>
+                  <p className="small text-muted mb-0" style={{ lineHeight: 1.6 }}>
+                    {dev.detalle}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="text-center">
           <Link to="/productos" className="boton boton-primario btn-baker">
             Conoce Nuestras Especialidades

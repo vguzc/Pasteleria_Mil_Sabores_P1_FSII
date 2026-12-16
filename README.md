@@ -59,7 +59,7 @@ El sistema incluye credenciales precargadas para facilitar la revision y evaluac
 | Rol | Correo Electronico | Contrasena | Vistas y Permisos Habilitados |
 | :--- | :--- | :--- | :--- |
 | **Administrador** | `admin@duoc.cl` | `admin123` | **Panel Admin Completo:** Dashboard con metricas, Gestion de Ordenes y Emision de Boleta, Mantenedor CRUD de Productos (control de stock critico), Mantenedor CRUD de Categorias, Mantenedor CRUD de Usuarios con historial de compras, Reportes Financieros y Perfil. |
-| **Vendedor** | `vendedor@milsabores.cl` | `venta123` | **Panel Operativo:** Dashboard, Gestion de Ordenes y Boletas, Mantenedor CRUD de Productos y Categorias. (Usuarios restringido). |
+| **Vendedor** | `vendedor@milsabores.cl` | `venta123` | **Panel Operativo (Solo Lectura):** Listado y detalle de Productos & Stock, y Listado y detalle de Ordenes/Boletas. (Dashboard, Categorias, Usuarios, Reportes y Perfil restringidos). |
 | **Cliente Senior (50+)** | `prueba1@gmail.com` | `clave123` | Tienda, Carrito, Checkout con autofill, aplicacion del beneficio Senior (50% OFF con `FELICES50`), Mi Cuenta e Historial de pedidos. |
 | **Cliente Duoc UC** | `alumno.ejemplo@duocuc.cl` | `clave123` | Tienda, Carrito, Checkout con autofill, validacion del convenio institucional (10% OFF con `DUOC10`). |
 | **Cliente General** | `pedro.hacker20@example.com` | `clave123` | Tienda, Carrito, Checkout asistido y comprobante de boleta electronica. |
@@ -78,21 +78,25 @@ El sistema incluye credenciales precargadas para facilitar la revision y evaluac
 
 ---
 
-## Matriz Consolidada de Pruebas Unitarias (11/11 Aprobadas)
+## Matriz Consolidada de Pruebas Unitarias (15/15 Aprobadas + Cobertura Istanbul)
 
 | N | Criterio Evaluado de la Pauta | Archivo de Especificacion | Componente / Modulo | Tecnica Empleada | Estado |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| **01** | Renderizado de Listas | `test/1_render_list.spec.jsx` | `ProductList` | Recorrido `.map()` en JSX | Aprobado |
+| **01** | Renderizado de Listas | `test/1_render_list.spec.jsx` | `Categories` | Recorrido `.map()` sobre servicios reales | Aprobado |
 | **02** | Renderizado Condicional | `test/2_render_conditional.spec.jsx` | `AlertMessage` | Condicion booleana en DOM | Aprobado |
 | **03** | Props en Componentes | `test/3_button_props.spec.jsx` | `Button` | Callback `onClick` con Spy | Aprobado |
 | **04** | Props Complejas (Modelos) | `test/4_product_card_props.spec.jsx` | `ProductCard` | Desestructuracion de objeto y moneda CLP | Aprobado |
-| **05** | Gestion de Estado (Inputs) | `test/5_form_state.spec.jsx` | `SearchForm` | Hook `useState` en campo controlado | Aprobado |
+| **05** | Gestion de Estado (Inputs) | `test/5_form_state.spec.jsx` | `Login` | Hook `useState` y cuentas rapidas en formulario real | Aprobado |
 | **06** | Gestion de Estado (Contador) | `test/6_quantity_selector_state.spec.jsx` | `QuantitySelector` | Mutacion reactiva de cantidad | Aprobado |
 | **07** | Simulacion de Eventos (Click) | `test/7_event_add_cart.spec.jsx` | `ProductCard` | `fireEvent.click` al anadir a bolsa | Aprobado |
-| **08** | Simulacion de Eventos (Submit)| `test/8_event_form_submit.spec.jsx` | `SimpleContactForm` | `fireEvent.submit` y `preventDefault` | Aprobado |
+| **08** | Simulacion de Eventos (Submit)| `test/8_event_form_submit.spec.jsx` | `Contact` | Validacion y envio real del formulario de contacto | Aprobado |
 | **09** | Aislamiento con Spies / Mocks | `test/9_mock_crud_service.spec.jsx` | `productService` | `jasmine.spyOn` sobre capas de servicio | Aprobado |
 | **10** | Calculo Matematico de Totales | `test/10_mock_checkout_totals.spec.jsx`| `cartService` | Subtotal, Descuento 50%, IVA 19%, Despacho | Aprobado |
 | **11** | Validacion de Convenio Duoc UC | `test/10_mock_checkout_totals.spec.jsx`| `cartService` / `isDuocEmail` | Restriccion de dominio institucional | Aprobado |
+| **12** | Seguridad de Menu (Rol Vendedor) | `test/11_roles_and_validations.spec.jsx` | `AdminSidebar` | Ocultamiento de modulos restringidos | Aprobado |
+| **13** | Guardia de Rutas (Rol Vendedor) | `test/11_roles_and_validations.spec.jsx` | `AdminLayout` | Redireccion al intentar abrir `/admin/usuarios` | Aprobado |
+| **14** | Reglas de Producto (FREE y Stock Critico) | `test/11_roles_and_validations.spec.jsx` | `ProductModal` | Validacion de codigo, precio `0 = FREE` y alerta critica | Aprobado |
+| **15** | Validacion RUN Chileno | `test/11_roles_and_validations.spec.jsx` | `validarRutChileno` | Algoritmo Modulo 11 con y sin formato | Aprobado |
 
 ---
 
@@ -108,8 +112,9 @@ Parcial_1/
 │   │   │   ├── Button.jsx           (Boton reutilizable con props y variantes)
 │   │   │   └── AlertMessage.jsx     (Renderizado condicional de mensajes y alertas)
 │   │   ├── store/
-│   │   │   ├── ProductCard.jsx      (Ficha de producto con precio en CLP y stock)
-│   │   │   ├── ProductList.jsx      (Lista de productos con filtrado reactivo)
+│   │   │   ├── ProductCard.jsx      (Ficha de producto con precio en CLP / FREE y stock)
+│   │   │   ├── ProductQuickViewDrawer.jsx (Vista rapida lateral de producto)
+│   │   │   ├── BakerHeroSlider.jsx  (Carrusel principal de portada)
 │   │   │   └── CategoryCard.jsx     (Tarjeta de categoria para navegacion visual)
 │   │   ├── cart/
 │   │   │   ├── QuantitySelector.jsx (Selector numerico controlado de unidades)

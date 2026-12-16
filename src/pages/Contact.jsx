@@ -24,14 +24,14 @@ export default function Contact() {
     e.preventDefault();
     setError('');
 
-    if (!formData.nombre.trim()) {
-      setError('Por favor ingresa tu nombre completo.');
+    if (!formData.nombre.trim() || formData.nombre.trim().length > 100) {
+      setError('Por favor ingresa tu nombre completo (máximo 100 caracteres).');
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formData.correo.trim() || !emailRegex.test(formData.correo.trim())) {
-      setError('Por favor ingresa un correo electrónico válido (ej: usuario@ejemplo.cl).');
+    if (!formData.correo.trim() || formData.correo.trim().length > 100 || !emailRegex.test(formData.correo.trim())) {
+      setError('Por favor ingresa un correo electrónico válido (máximo 100 caracteres).');
       return;
     }
 
@@ -46,8 +46,8 @@ export default function Contact() {
       return;
     }
 
-    if (!formData.mensaje.trim()) {
-      setError('Por favor ingresa el mensaje o detalle de tu consulta.');
+    if (!formData.mensaje.trim() || formData.mensaje.trim().length > 500) {
+      setError('Por favor ingresa tu mensaje (máximo 500 caracteres).');
       return;
     }
 
@@ -180,11 +180,15 @@ export default function Contact() {
                     name="mensaje"
                     className="form-control"
                     rows="4"
+                    maxLength={500}
                     placeholder="Cuéntanos qué necesitas..."
                     value={formData.mensaje}
                     onChange={handleChange}
                     required
                   ></textarea>
+                  <small className="text-muted d-block mt-1" style={{ fontSize: '0.72rem' }}>
+                    {formData.mensaje.length}/500 caracteres
+                  </small>
                 </div>
 
                 <button type="submit" className="boton-enviar-contacto">
